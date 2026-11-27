@@ -1,15 +1,53 @@
 package org.example.logic;
 
+import org.example.models.AreaTransform;
 import org.example.models.Point;
 
-public final class AreaChecker {
-    private AreaChecker() {}
+public class AreaChecker {
 
-    public static boolean isHit(Point p) {
-        double x = p.x(), y = p.y(), r = p.r();
-        boolean inRectangle = (x >= -r && x <= 0) && (y >= -r && y <= 0);
-        boolean inTriangle = (x >= -r && x <= 0) && (y >= 0) && (y <= x / 2 + r / 2);
-        boolean inCircle = (x >= 0 && x <= r) && (y >= 0 && y <= r) && (x * x + y * y <= r * r);
-        return inRectangle || inTriangle || inCircle;
+    private static final double EPS = 1e-9;
+
+    private final CoordinateTransformer transformer =
+            new CoordinateTransformer();
+
+    public boolean isHit(Point point, double r) {
+        return isHit(point, r, AreaTransform.IDENTITY);
+    }
+
+    public boolean isHit(
+            Point point,
+            double r,
+            AreaTransform transform
+    ) {
+        Point local = transformer.toLocal(point, transform);
+
+        double x = local.x();
+        double y = local.y();
+
+        return inRectangle(x, y, r)
+                || inTriangle(x, y, r)
+                || inCircle(x, y, r);
+    }
+
+    private boolean inRectangle(double x, double y, double r) {
+        return x >= -EPS
+                && x <= r + EPS
+                && y >= -EPS
+                && y <= r / 2 + EPS;
+    }
+
+    private boolean inTriangle(double x, double y, double r) {
+        return x >= -r / 2 - EPS
+                && x <= EPS
+                && y <= EPS
+                && y >= -x - r / 2 - EPS;
+    }
+
+    private boolean inCircle(double x, double y, double r) {
+        double radius = r / 2 + EPS;
+
+        return x >= -EPS
+                && y <= EPS
+                && x * x + y * y <= radius * radius;
     }
 }
