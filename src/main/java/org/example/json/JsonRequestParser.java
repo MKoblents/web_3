@@ -1,5 +1,6 @@
 package org.example.json;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
@@ -10,7 +11,7 @@ import org.example.dto.CheckRequest;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
-
+@ApplicationScoped
 public class JsonRequestParser {
 
     private static final int MAX_BATCH_SIZE = 500;
