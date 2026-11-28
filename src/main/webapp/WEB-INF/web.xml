@@ -8,6 +8,20 @@
 
     <display-name>Web Lab 3</display-name>
 
+    <servlet>
+        <servlet-name>AreaCheckServlet</servlet-name>
+        <servlet-class>
+            org.example.servlet.AreaCheckServlet
+        </servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>HistoryExportServlet</servlet-name>
+        <servlet-class>
+            org.example.servlet.HistoryExportServlet
+        </servlet-class>
+    </servlet>
+
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
