@@ -6,6 +6,7 @@ import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonValue;
 
+import org.example.config.ApiLimits;
 import org.example.dto.CheckRequest;
 
 import java.io.Reader;
@@ -13,8 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 @ApplicationScoped
 public class JsonRequestParser {
-
-    private static final int MAX_BATCH_SIZE = 500;
 
     public List<CheckRequest> parse(Reader input) {
 
@@ -40,7 +39,7 @@ public class JsonRequestParser {
 
         var array = value.asJsonArray();
 
-        if (array.isEmpty() || array.size() > MAX_BATCH_SIZE) {
+        if (array.isEmpty() || array.size() > ApiLimits.MAX_BATCH_SIZE) {
             throw new IllegalArgumentException(
                     "Batch must contain between 1 and 500 points"
             );

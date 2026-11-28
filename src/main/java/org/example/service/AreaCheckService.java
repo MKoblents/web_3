@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Validator;
 
+import org.example.config.ApiLimits;
 import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
 import org.example.dto.ValidationError;
@@ -11,12 +12,11 @@ import org.example.exception.PointValidationException;
 import org.example.logic.AreaChecker;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @ApplicationScoped
 public class AreaCheckService {
-
-    private static final int MAX_BATCH_SIZE = 500;
 
     @Inject
     private Validator validator;
@@ -25,11 +25,11 @@ public class AreaCheckService {
     private AreaChecker areaChecker;
 
     public CheckResponse check(CheckRequest request) {
-        return checkBatch(List.of(request)).get(0);
+        return checkBatch(Collections.singletonList(request)).get(0);
     }
 
     public List<CheckResponse> checkBatch(List<CheckRequest> requests) {
-        if (requests == null || requests.isEmpty() || requests.size() > MAX_BATCH_SIZE) {
+        if (requests == null || requests.isEmpty() || requests.size() > ApiLimits.MAX_BATCH_SIZE) {
             throw new IllegalArgumentException("Batch must contain between 1 and 500 points");
         }
 

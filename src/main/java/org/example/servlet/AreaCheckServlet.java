@@ -11,12 +11,18 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
+import org.example.exception.RequestTooLargeException;
+import org.example.http.RequestBodyReader;
 import org.example.json.JsonRequestParser;
 import org.example.json.JsonResponseWriter;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
 
 import java.io.IOException;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class AreaCheckServlet extends HttpServlet {
@@ -38,17 +44,24 @@ public class AreaCheckServlet extends HttpServlet {
             return;
         }
 
-        request.setCharacterEncoding("UTF-8");
-
         List<CheckRequest> requests;
 
         try {
-            requests = parser.parse(request.getReader());
+            byte[] body = RequestBodyReader.read(request);
+            String json = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body)).toString();
+
+            requests = parser.parse(new StringReader(json));
+        } catch (RequestTooLargeException e) {
+            JsonResponseWriter.writeError(response, 413, e.getMessage());
+            return;
+        } catch (CharacterCodingException e) {
+            JsonResponseWriter.writeError(response, 400, "Invalid UTF-8 encoding");
+            return;
         } catch (IllegalArgumentException e) {
-            JsonResponseWriter.writeError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            JsonResponseWriter.writeError(response, 400, e.getMessage());
             return;
         } catch (JsonException e) {
-            JsonResponseWriter.writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid JSON");
+            JsonResponseWriter.writeError(response, 400, "Invalid JSON");
             return;
         }
 
