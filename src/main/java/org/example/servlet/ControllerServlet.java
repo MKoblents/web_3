@@ -1,5 +1,7 @@
 package org.example.servlet;
 
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +20,7 @@ public class ControllerServlet extends HttpServlet {
     protected void service(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws IOException {
+    ) throws ServletException, IOException {
 
         String path = request.getPathInfo();
 
@@ -39,25 +41,25 @@ public class ControllerServlet extends HttpServlet {
     private void handleCheck(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws IOException {
+    ) throws ServletException, IOException {
 
         if (!isMethodAllowed(request, response, "POST")) {
             return;
         }
 
-        writeResponse(response, "AreaCheckServlet route");
+        forward("AreaCheckServlet", request, response);
     }
 
     private void handleExport(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws IOException {
+    ) throws ServletException, IOException {
 
         if (!isMethodAllowed(request, response, "GET")) {
             return;
         }
 
-        writeResponse(response, "HistoryExportServlet route");
+        forward("HistoryExportServlet", request, response);
     }
 
     private boolean isMethodAllowed(
@@ -83,13 +85,20 @@ public class ControllerServlet extends HttpServlet {
         return true;
     }
 
-    private void writeResponse(
-            HttpServletResponse response,
-            String message
-    ) throws IOException {
+    private void forward(
+            String servletName,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) throws ServletException, IOException {
 
-        response.setContentType("text/plain");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().println(message);
+        RequestDispatcher dispatcher = getServletContext().getNamedDispatcher(servletName);
+
+        if (dispatcher == null) {
+            throw new ServletException(
+                    "Servlet not found: " + servletName
+            );
+        }
+
+        dispatcher.forward(request, response);
     }
 }
