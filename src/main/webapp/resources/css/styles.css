@@ -343,3 +343,42 @@ td[data-timestamp] {
 .field-error:empty {
     display: none;
 }
+.y-selector {
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+
+.y-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.y-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.y-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #2563eb;
+}
+
+.y-selector.invalid-input {
+    border-color: #dc2626;
+    background-color: #fff5f5;
+}
+
+.y-selector .field-error {
+    display: block;
+    margin-top: 4px;
+}
+
+.y-selector .field-error:empty {
+    display: none;
+}

@@ -46,27 +46,26 @@ function validateCoordinate(raw, type, rules) {
 function validateCheckForm() {
     const rules = getCoordinateRules();
 
-    const fields = [
-        ["X", "checkForm:x", "xClientError"],
-        ["Y", "checkForm:y", "yClientError"]
-    ];
+    const xField = document.getElementById("checkForm:x");
+    const xError = document.getElementById("xClientError");
 
-    let valid = true;
+    const ySelector = document.querySelector("#checkForm .y-selector");
+    const yField = ySelector.querySelector('input[type="hidden"]');
+    const yError = ySelector.querySelector(".y-client-error");
 
-    for (const [type, fieldId, errorId] of fields) {
-        const field = document.getElementById(fieldId);
-        const errorElement = document.getElementById(errorId);
+    const xMessage = validateCoordinate(xField.value, "X", rules);
+    const yMessage = validateCoordinate(yField.value, "Y", rules);
 
-        const message = validateCoordinate(field.value, type, rules);
+    xError.textContent = xMessage;
+    yError.textContent = yMessage;
 
-        errorElement.textContent = message;
-        field.classList.toggle("invalid-input", message !== "");
-        field.setAttribute("aria-invalid", String(message !== ""));
+    xField.classList.toggle("invalid-input", xMessage !== "");
+    ySelector.classList.toggle("invalid-input", yMessage !== "");
 
-        if (message !== "") {
-            valid = false;
-        }
-    }
+    xField.setAttribute("aria-invalid", String(xMessage !== ""));
+    ySelector.setAttribute("aria-invalid", String(yMessage !== ""));
+
+    const valid = xMessage === "" && yMessage === "";
 
     if (!valid) {
         const result = document.getElementById("checkForm:result");
