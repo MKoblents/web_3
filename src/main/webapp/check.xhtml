@@ -13,26 +13,35 @@
         <section id="point-form">
             <h3>Координаты</h3>
 
-            <p>
-                X: от
-                <h:outputText value="#{coordinateOptionsBean.minX}"/>
-                до
-                <h:outputText value="#{coordinateOptionsBean.maxX}"/>
-            </p>
+            <h:form id="checkForm">
 
-            <p>
-                Y:
-                <ui:repeat value="#{coordinateOptionsBean.YValues}" var="y">
-                    <h:outputText value="#{y} "/>
-                </ui:repeat>
-            </p>
+                <h:panelGrid columns="2">
 
-            <p>
-                R:
-                <ui:repeat value="#{coordinateOptionsBean.RValues}" var="r">
-                    <h:outputText value="#{r} "/>
-                </ui:repeat>
-            </p>
+                    <h:outputLabel for="x" value="X:"/>
+                    <h:inputText id="x" value="#{checkBean.x}"/>
+
+                    <h:outputLabel for="y" value="Y:"/>
+                    <h:inputText id="y" value="#{checkBean.y}"/>
+
+                    <h:outputLabel for="r" value="R:"/>
+                    <h:inputText id="r" value="#{checkBean.r}"/>
+
+                </h:panelGrid>
+
+                <h:commandButton id="submit"
+                                 value="Проверить"
+                                 action="#{checkBean.check}"/>
+
+                <h:messages id="messages"/>
+
+                <h:panelGroup id="result" layout="block">
+
+                    <h:outputText value="#{checkBean.resultText}"
+                                  rendered="#{checkBean.hasResult}"/>
+
+                </h:panelGroup>
+
+            </h:form>
         </section>
 
         <section id="area">
