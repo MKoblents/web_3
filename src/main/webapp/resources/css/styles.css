@@ -382,3 +382,18 @@ td[data-timestamp] {
 .y-selector .field-error:empty {
     display: none;
 }
+.ajax-loading {
+    margin: 8px 0;
+    color: #2563eb;
+    font-size: 14px;
+}
+
+.ajax-loading[hidden] {
+    display: none;
+}
+
+button:disabled,
+input[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

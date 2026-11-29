@@ -24,8 +24,21 @@
         <section id="point-form">
             <h3>Координаты</h3>
 
-            <h:form id="checkForm"
-                    onsubmit="return validateCheckForm();">
+            <div id="ajaxLoading"
+                 class="ajax-loading"
+                 role="status"
+                 hidden="hidden">
+
+                Выполняется проверка...
+
+            </div>
+
+            <div id="ajaxError"
+                 class="field-error"
+                 role="alert">
+            </div>
+
+            <h:form id="checkForm">
 
                 <h:panelGrid columns="3">
 
@@ -68,7 +81,9 @@
                                              styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
 
                                 <f:ajax execute="@this"
-                                        render=":checkForm:radiusSelector"/>
+                                        render=":checkForm:radiusSelector"
+                                        onevent="handleRadiusAjax"
+                                        onerror="handleAjaxError"/>
 
                             </h:commandButton>
 
@@ -89,7 +104,15 @@
 
                 <h:commandButton id="submit"
                                  value="Проверить"
-                                 action="#{checkBean.check}"/>
+                                 action="#{checkBean.check}"
+                                 onclick="if (!validateCheckForm()) return false;">
+
+                    <f:ajax execute="@form"
+                            render="@form"
+                            onevent="handleCheckAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
 
                 <h:messages id="messages"
                             globalOnly="true"
@@ -103,6 +126,7 @@
                 </h:panelGroup>
 
             </h:form>
+
         </section>
 
         <section id="area">
@@ -119,6 +143,10 @@
 
         <h:outputScript library="js"
                         name="coordinate-validation.js"
+                        target="body"/>
+
+        <h:outputScript library="js"
+                        name="check-ajax.js"
                         target="body"/>
 
     </ui:define>
