@@ -123,6 +123,15 @@
                     <h:outputText value="#{checkBean.resultText}"
                                   rendered="#{checkBean.hasResult and not facesContext.validationFailed}"/>
 
+                    <div id="graphResult"
+                         data-available="#{checkBean.hasResult and not facesContext.validationFailed}"
+                         data-x="#{checkBean.hasResult ? checkBean.result.x() : ''}"
+                         data-y="#{checkBean.hasResult ? checkBean.result.y() : ''}"
+                         data-r="#{checkBean.hasResult ? checkBean.result.r() : ''}"
+                         data-hit="#{checkBean.hasResult ? checkBean.result.hit() : false}"
+                         hidden="hidden">
+                    </div>
+
                 </h:panelGroup>
 
             </h:form>
@@ -130,7 +139,11 @@
         </section>
 
         <section id="area">
+
             <h3>Координатная плоскость</h3>
+
+            <ui:include src="/WEB-INF/fragments/area.xhtml"/>
+
         </section>
 
         <section id="history">
@@ -147,6 +160,10 @@
 
         <h:outputScript library="js"
                         name="check-ajax.js"
+                        target="body"/>
+
+        <h:outputScript library="js"
+                        name="area-graph.js"
                         target="body"/>
 
     </ui:define>

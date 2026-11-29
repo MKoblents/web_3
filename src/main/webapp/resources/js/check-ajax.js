@@ -1,3 +1,5 @@
+let ajaxBusy = false;
+
 function setCheckLoading(loading) {
     const indicator = document.getElementById("ajaxLoading");
     const button = document.getElementById("checkForm:submit");
@@ -22,33 +24,48 @@ function setAjaxError(message) {
 function handleCheckAjax(data) {
     switch (data.status) {
         case "begin":
+            ajaxBusy = true;
             setAjaxError("");
             setCheckLoading(true);
             break;
 
         case "success":
             initializeYSelectors();
+            drawArea();
+            drawCheckedPoint();
+
+            ajaxBusy = false;
             setCheckLoading(false);
             break;
     }
 }
 
 function handleRadiusAjax(data) {
-    if (data.status === "begin") {
-        setAjaxError("");
-    }
+    switch (data.status) {
+        case "begin":
+            ajaxBusy = true;
+            setAjaxError("");
+            setCheckLoading(true);
+            break;
 
-    if (data.status === "success") {
-        setAjaxError("");
+        case "success":
+            drawArea();
+            drawCheckedPoint();
+
+            ajaxBusy = false;
+            setCheckLoading(false);
+            break;
     }
 }
 
 function handleAjaxError(data) {
+    ajaxBusy = false;
     setCheckLoading(false);
 
-    setAjaxError(
-        "Не удалось выполнить запрос. Попробуйте ещё раз."
-    );
+    setAjaxError("Не удалось выполнить запрос.");
 
-    console.error("Faces AJAX error:", data);
+    console.error("Status:", data.status);
+    console.error("Error name:", data.errorName);
+    console.error("Error message:", data.errorMessage);
+    console.error("Response:", data.responseText);
 }

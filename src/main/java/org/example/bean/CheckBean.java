@@ -11,6 +11,7 @@ import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
+import org.example.validation.CoordinateRules;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -95,5 +96,10 @@ public class CheckBean implements Serializable {
         }
 
         return result.hit() ? "Попадание" : "Промах";
+    }
+    public void selectRadius(Double radius) {
+        if (CoordinateRules.isValidR(radius)) {
+            r = radius;
+        }
     }
 }
