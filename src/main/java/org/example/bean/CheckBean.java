@@ -26,6 +26,9 @@ public class CheckBean implements Serializable {
     @Inject
     private AreaCheckService areaCheckService;
 
+    @Inject
+    private HistoryBean historyBean;
+
     private Double x;
     private Double y;
     private Double r;
@@ -34,7 +37,13 @@ public class CheckBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        r = 3.0;
+        r = 1.0;
+    }
+
+    public void selectRadius(Double radius) {
+        if (CoordinateRules.isValidR(radius)) {
+            r = radius;
+        }
     }
 
     public void check() {
@@ -43,6 +52,8 @@ public class CheckBean implements Serializable {
         try {
             CheckRequest request = new CheckRequest(x, y, r);
             result = areaCheckService.check(request);
+            historyBean.add(result);
+
         } catch (PointValidationException e) {
             FacesContext context = FacesContext.getCurrentInstance();
 
@@ -96,10 +107,5 @@ public class CheckBean implements Serializable {
         }
 
         return result.hit() ? "Попадание" : "Промах";
-    }
-    public void selectRadius(Double radius) {
-        if (CoordinateRules.isValidR(radius)) {
-            r = radius;
-        }
     }
 }

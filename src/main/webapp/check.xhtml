@@ -105,10 +105,10 @@
                 <h:commandButton id="submit"
                                  value="Проверить"
                                  action="#{checkBean.check}"
-                                 onclick="if (!validateCheckForm()) return false;">
+                                 onclick="if (ajaxBusy || !validateCheckForm()) return false;">
 
                     <f:ajax execute="@form"
-                            render="@form"
+                            render="@form :historyPanel"
                             onevent="handleCheckAjax"
                             onerror="handleAjaxError"/>
 
@@ -148,6 +148,9 @@
 
         <section id="history">
             <h3>История проверок</h3>
+
+            <ui:include src="/WEB-INF/fragments/history.xhtml"/>
+
         </section>
 
     </ui:define>

@@ -1,0 +1,78 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+
+    <h:panelGroup id="historyPanel" layout="block">
+
+        <h:outputText value="История пока пуста"
+                      rendered="#{historyBean.historyEmpty}"/>
+
+        <h:panelGroup layout="block"
+                      rendered="#{not historyBean.historyEmpty}">
+            <p>
+                Всего проверок:
+                <h:outputText value="#{historyBean.size}"/>
+            </p>
+
+            <h:dataTable id="historyTable"
+                         value="#{historyBean.results}"
+                         var="point"
+                         styleClass="history-table"
+                         rowClasses="history-row-even,history-row-odd">
+
+                <h:column>
+
+                    <f:facet name="header">X</f:facet>
+
+                    <h:outputText value="#{point.x()}"/>
+
+                </h:column>
+
+                <h:column>
+
+                    <f:facet name="header">Y</f:facet>
+
+                    <h:outputText value="#{point.y()}"/>
+
+                </h:column>
+
+                <h:column>
+
+                    <f:facet name="header">R</f:facet>
+
+                    <h:outputText value="#{point.r()}"/>
+
+                </h:column>
+
+                <h:column>
+
+                    <f:facet name="header">Результат</f:facet>
+
+                    <h:outputText
+                            value="#{point.hit() ? 'Попадание' : 'Промах'}"
+                            styleClass="#{point.hit() ? 'hit-result' : 'miss-result'}"/>
+
+                </h:column>
+
+            </h:dataTable>
+            <div id="historyData" hidden="hidden">
+
+                <ui:repeat value="#{historyBean.results}" var="point">
+
+        <span class="history-point"
+              data-x="#{point.x()}"
+              data-y="#{point.y()}"
+              data-r="#{point.r()}"
+              data-hit="#{point.hit()}">
+        </span>
+
+                </ui:repeat>
+
+            </div>
+
+        </h:panelGroup>
+
+    </h:panelGroup>
+
+</ui:composition>

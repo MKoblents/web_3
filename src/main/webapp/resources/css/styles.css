@@ -440,3 +440,44 @@ input[type="submit"]:disabled {
 #graphError {
     margin-top: 8px;
 }
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+.history-table th,
+.history-table td {
+    border: 1px solid #dddddd;
+    padding: 10px;
+    text-align: center;
+}
+
+.history-table th {
+    background-color: #e5e7eb;
+    font-weight: 600;
+}
+
+.history-row-even {
+    background-color: #ffffff;
+}
+
+.history-row-odd {
+    background-color: #f5f5f5;
+}
+
+.hit-result {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.miss-result {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.history-marker {
+    stroke: #ffffff;
+    stroke-width: 0.8;
+    opacity: 0.85;
+}

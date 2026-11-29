@@ -32,6 +32,7 @@ function handleCheckAjax(data) {
         case "success":
             initializeYSelectors();
             drawArea();
+            drawHistoryPoints();
             drawCheckedPoint();
 
             ajaxBusy = false;
@@ -50,6 +51,7 @@ function handleRadiusAjax(data) {
 
         case "success":
             drawArea();
+            drawHistoryPoints();
             drawCheckedPoint();
 
             ajaxBusy = false;

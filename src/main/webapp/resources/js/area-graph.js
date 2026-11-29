@@ -247,9 +247,42 @@ function initializeGraph() {
 
     drawGrid();
     drawArea();
+    drawHistoryPoints();
     drawCheckedPoint();
 
     svg.addEventListener("click", handleGraphClick);
+}
+function drawHistoryPoints() {
+    const container = document.getElementById("historyPoints");
+    const history = document.querySelectorAll(
+        "#historyData .history-point"
+    );
+
+    const radius = getSelectedRadius();
+
+    container.replaceChildren();
+
+    for (const point of history) {
+        const x = Number(point.dataset.x);
+        const y = Number(point.dataset.y);
+        const r = Number(point.dataset.r);
+
+        if (r !== radius) {
+            continue;
+        }
+
+        const marker = createSvgElement("circle", {
+            cx: toSvgX(x),
+            cy: toSvgY(y),
+            r: 3,
+            fill: point.dataset.hit === "true"
+                ? "#16a34a"
+                : "#dc2626",
+            class: "history-marker"
+        });
+
+        container.appendChild(marker);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", initializeGraph);
