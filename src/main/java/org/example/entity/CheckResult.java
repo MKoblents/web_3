@@ -12,6 +12,14 @@ public class CheckResult {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "area_version_id", nullable = false, updatable = false)
+    private AreaVersion areaVersion;
+
     @Column(nullable = false)
     private double x;
 
@@ -33,7 +41,10 @@ public class CheckResult {
     protected CheckResult() {
     }
 
-    public CheckResult(double x, double y, double r, boolean hit, long executionTimeNs) {
+    public CheckResult(User user, AreaVersion areaVersion, double x, double y,
+                       double r, boolean hit, long executionTimeNs) {
+        this.user = user;
+        this.areaVersion = areaVersion;
         this.x = x;
         this.y = y;
         this.r = r;
@@ -44,6 +55,14 @@ public class CheckResult {
 
     public Long getId() {
         return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public AreaVersion getAreaVersion() {
+        return areaVersion;
     }
 
     public double getX() {
