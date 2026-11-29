@@ -1,0 +1,174 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:components="jakarta.faces.composite/components"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">
+        Проверка точек — Web Lab 3
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h2>Проверка попадания точки</h2>
+
+        <div id="coordinateRules"
+             data-min-x="#{coordinateOptionsBean.minX}"
+             data-max-x="#{coordinateOptionsBean.maxX}"
+             data-y-values="#{coordinateOptionsBean.allowedYText}"
+             data-r-values="#{coordinateOptionsBean.allowedRText}"
+             hidden="hidden">
+        </div>
+
+        <section id="point-form">
+            <h3>Координаты</h3>
+
+            <div id="ajaxLoading"
+                 class="ajax-loading"
+                 role="status"
+                 hidden="hidden">
+
+                Выполняется проверка...
+
+            </div>
+
+            <div id="ajaxError"
+                 class="field-error"
+                 role="alert">
+            </div>
+
+            <h:form id="checkForm">
+
+                <h:panelGrid columns="3">
+
+                    <h:outputLabel for="x" value="X:"/>
+
+                    <h:inputText id="x"
+                                 value="#{checkBean.x}"
+                                 required="true"
+                                 requiredMessage="Введите X"
+                                 converterMessage="X должен быть числом">
+
+                        <f:attribute name="coordinateType" value="X"/>
+                        <f:validator validatorId="coordinateValidator"/>
+
+                    </h:inputText>
+
+                    <h:panelGroup layout="block">
+                        <span id="xClientError" class="field-error"></span>
+                        <h:message for="x" styleClass="field-error"/>
+                    </h:panelGroup>
+
+                    <h:outputText value="Y:"/>
+
+                    <components:ySelector id="y"
+                                          value="#{checkBean.y}"
+                                          options="#{coordinateOptionsBean.YValues}"
+                                          required="true"
+                                          requiredMessage="Выберите Y"/>
+
+                    <h:panelGroup/>
+
+                    <h:outputText value="R:"/>
+
+                    <h:panelGroup id="radiusSelector" layout="block">
+
+                        <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
+
+                            <h:commandButton value="#{radius}"
+                                             action="#{checkBean.selectRadius(radius)}"
+                                             styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
+
+                                <f:ajax execute="@this"
+                                        render=":checkForm:radiusSelector"
+                                        onevent="handleRadiusAjax"
+                                        onerror="handleAjaxError"/>
+
+                            </h:commandButton>
+
+                        </ui:repeat>
+
+                    </h:panelGroup>
+
+                    <h:panelGroup/>
+
+                </h:panelGrid>
+
+                <p>
+                    Допустимый X:
+                    <h:outputText value="#{coordinateOptionsBean.minX}"/>
+                    —
+                    <h:outputText value="#{coordinateOptionsBean.maxX}"/>
+                </p>
+
+                <h:commandButton id="submit"
+                                 value="Проверить"
+                                 action="#{checkBean.check}"
+                                 onclick="if (ajaxBusy || !validateCheckForm()) return false;">
+
+                    <f:ajax execute="@form"
+                            render="@form :historyPanel"
+                            onevent="handleCheckAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
+
+                <h:messages id="messages"
+                            globalOnly="true"
+                            styleClass="field-error"/>
+
+                <h:panelGroup id="result" layout="block">
+
+                    <h:outputText value="#{checkBean.resultText}"
+                                  rendered="#{checkBean.hasResult and not facesContext.validationFailed}"/>
+
+                    <div id="graphResult"
+                         data-available="#{checkBean.hasResult and not facesContext.validationFailed}"
+                         data-x="#{checkBean.hasResult ? checkBean.result.x() : ''}"
+                         data-y="#{checkBean.hasResult ? checkBean.result.y() : ''}"
+                         data-r="#{checkBean.hasResult ? checkBean.result.r() : ''}"
+                         data-hit="#{checkBean.hasResult ? checkBean.result.hit() : false}"
+                         hidden="hidden">
+                    </div>
+
+                </h:panelGroup>
+
+            </h:form>
+
+        </section>
+
+        <section id="area">
+
+            <h3>Координатная плоскость</h3>
+
+            <ui:include src="/WEB-INF/fragments/area.xhtml"/>
+
+        </section>
+
+        <section id="history">
+            <h3>История проверок</h3>
+
+            <ui:include src="/WEB-INF/fragments/history.xhtml"/>
+
+        </section>
+
+    </ui:define>
+
+    <ui:define name="scripts">
+
+        <h:outputScript library="js"
+                        name="coordinate-validation.js"
+                        target="body"/>
+
+        <h:outputScript library="js"
+                        name="check-ajax.js"
+                        target="body"/>
+
+        <h:outputScript library="js"
+                        name="area-graph.js"
+                        target="body"/>
+
+    </ui:define>
+
+</ui:composition>

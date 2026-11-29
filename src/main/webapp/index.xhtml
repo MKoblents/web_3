@@ -1,0 +1,19 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">
+        Главная — Web Lab 3
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h2>Проверка попадания точки в область</h2>
+
+        <p>Веб-приложение на базе Jakarta Servlet и Jakarta Faces.</p>
+
+        <h:link outcome="/check" value="Перейти к проверке"/>
+
+    </ui:define>
+
+</ui:composition>

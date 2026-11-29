@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      lang="ru">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>
+        <ui:insert name="title">Web Lab 3</ui:insert>
+    </title>
+
+    <h:outputStylesheet library="css" name="styles.css"/>
+    <ui:insert name="head"/>
+</h:head>
+
+<h:body>
+
+    <ui:include src="/WEB-INF/fragments/header.xhtml"/>
+
+    <nav>
+        <h:link outcome="/index" value="Главная"/>
+        <h:link outcome="/check" value="Проверка точек"/>
+    </nav>
+
+    <main>
+        <ui:insert name="content"/>
+    </main>
+
+    <ui:insert name="scripts"/>
+
+</h:body>
+
+</html>

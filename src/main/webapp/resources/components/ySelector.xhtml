@@ -1,0 +1,79 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:cc="jakarta.faces.composite">
+
+    <cc:interface>
+
+        <cc:attribute name="value"
+                      type="java.lang.Double"
+                      required="true"/>
+
+        <cc:attribute name="options"
+                      type="java.util.List"
+                      required="true"/>
+
+        <cc:attribute name="required"
+                      type="java.lang.Boolean"
+                      default="true"/>
+
+        <cc:attribute name="requiredMessage"
+                      type="java.lang.String"
+                      default="Выберите Y"/>
+
+    </cc:interface>
+
+    <cc:implementation>
+
+        <div class="y-selector"
+             role="group"
+             aria-label="Выбор координаты Y">
+
+            <h:inputHidden id="selectedValue"
+                           value="#{cc.attrs.value}"
+                           required="#{cc.attrs.required}"
+                           requiredMessage="#{cc.attrs.requiredMessage}">
+
+                <f:converter converterId="jakarta.faces.Double"/>
+
+                <f:attribute name="coordinateType" value="Y"/>
+
+                <f:validator validatorId="coordinateValidator"/>
+
+            </h:inputHidden>
+
+            <div class="y-options">
+
+                <ui:repeat value="#{cc.attrs.options}" var="option">
+
+                    <label class="y-option">
+
+                        <input type="checkbox"
+                               class="y-checkbox"
+                               value="#{option}"
+                               onchange="selectY(this)"/>
+
+                        <h:outputText value="#{option}"/>
+
+                    </label>
+
+                </ui:repeat>
+
+            </div>
+
+            <span class="y-client-error field-error"
+                  aria-live="polite"></span>
+
+            <h:message for="selectedValue"
+                       styleClass="field-error"/>
+
+        </div>
+
+        <h:outputScript library="js"
+                        name="y-selector.js"
+                        target="body"/>
+
+    </cc:implementation>
+
+</ui:composition>
