@@ -1,5 +1,6 @@
 <ui:composition xmlns:ui="jakarta.faces.facelets"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/templates/layout.xhtml">
 
     <ui:define name="title">
@@ -15,24 +16,64 @@
 
             <h:form id="checkForm">
 
-                <h:panelGrid columns="2">
+                <h:panelGrid columns="3">
 
                     <h:outputLabel for="x" value="X:"/>
-                    <h:inputText id="x" value="#{checkBean.x}"/>
+
+                    <h:inputText id="x"
+                                 value="#{checkBean.x}"
+                                 required="true"
+                                 requiredMessage="Введите X"
+                                 converterMessage="X должен быть числом"/>
+
+                    <h:message for="x" styleClass="field-error"/>
 
                     <h:outputLabel for="y" value="Y:"/>
-                    <h:inputText id="y" value="#{checkBean.y}"/>
 
-                    <h:outputLabel for="r" value="R:"/>
-                    <h:inputText id="r" value="#{checkBean.r}"/>
+                    <h:inputText id="y"
+                                 value="#{checkBean.y}"
+                                 required="true"
+                                 requiredMessage="Введите Y"
+                                 converterMessage="Y должен быть числом"/>
+
+                    <h:message for="y" styleClass="field-error"/>
+
+                    <h:outputText value="R:"/>
+
+                    <h:panelGroup id="radiusSelector" layout="block">
+
+                        <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
+
+                            <h:commandButton value="#{radius}"
+                                             action="#{checkBean.selectRadius(radius)}"
+                                             styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
+
+                                <f:ajax execute="@this" render=":checkForm:radiusSelector"/>
+
+                            </h:commandButton>
+
+                        </ui:repeat>
+
+                    </h:panelGroup>
+
+                    <h:panelGroup/>
 
                 </h:panelGrid>
+
+                <p>
+                    Допустимый X:
+                    <h:outputText value="#{coordinateOptionsBean.minX}"/>
+                    —
+                    <h:outputText value="#{coordinateOptionsBean.maxX}"/>
+                </p>
 
                 <h:commandButton id="submit"
                                  value="Проверить"
                                  action="#{checkBean.check}"/>
 
-                <h:messages id="messages"/>
+                <h:messages id="messages"
+                            globalOnly="true"
+                            styleClass="field-error"/>
 
                 <h:panelGroup id="result" layout="block">
 

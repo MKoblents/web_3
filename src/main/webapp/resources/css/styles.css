@@ -306,3 +306,27 @@ td[data-timestamp] {
     box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
     border-color: #2980b9;
 }
+.radius-button {
+    padding: 8px 14px;
+    margin: 4px;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #222222;
+    cursor: pointer;
+}
+
+.radius-button:hover {
+    background-color: #eeeeee;
+}
+
+.radius-button.selected {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 14px;
+}
