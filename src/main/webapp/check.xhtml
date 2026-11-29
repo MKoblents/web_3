@@ -11,10 +11,19 @@
 
         <h2>Проверка попадания точки</h2>
 
+        <div id="coordinateRules"
+             data-min-x="#{coordinateOptionsBean.minX}"
+             data-max-x="#{coordinateOptionsBean.maxX}"
+             data-y-values="#{coordinateOptionsBean.allowedYText}"
+             data-r-values="#{coordinateOptionsBean.allowedRText}"
+             hidden="hidden">
+        </div>
+
         <section id="point-form">
             <h3>Координаты</h3>
 
-            <h:form id="checkForm">
+            <h:form id="checkForm"
+                    onsubmit="return validateCheckForm();">
 
                 <h:panelGrid columns="3">
 
@@ -24,9 +33,17 @@
                                  value="#{checkBean.x}"
                                  required="true"
                                  requiredMessage="Введите X"
-                                 converterMessage="X должен быть числом"/>
+                                 converterMessage="X должен быть числом">
 
-                    <h:message for="x" styleClass="field-error"/>
+                        <f:attribute name="coordinateType" value="X"/>
+                        <f:validator validatorId="coordinateValidator"/>
+
+                    </h:inputText>
+
+                    <h:panelGroup layout="block">
+                        <span id="xClientError" class="field-error"></span>
+                        <h:message for="x" styleClass="field-error"/>
+                    </h:panelGroup>
 
                     <h:outputLabel for="y" value="Y:"/>
 
@@ -34,9 +51,17 @@
                                  value="#{checkBean.y}"
                                  required="true"
                                  requiredMessage="Введите Y"
-                                 converterMessage="Y должен быть числом"/>
+                                 converterMessage="Y должен быть числом">
 
-                    <h:message for="y" styleClass="field-error"/>
+                        <f:attribute name="coordinateType" value="Y"/>
+                        <f:validator validatorId="coordinateValidator"/>
+
+                    </h:inputText>
+
+                    <h:panelGroup layout="block">
+                        <span id="yClientError" class="field-error"></span>
+                        <h:message for="y" styleClass="field-error"/>
+                    </h:panelGroup>
 
                     <h:outputText value="R:"/>
 
@@ -48,7 +73,8 @@
                                              action="#{checkBean.selectRadius(radius)}"
                                              styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
 
-                                <f:ajax execute="@this" render=":checkForm:radiusSelector"/>
+                                <f:ajax execute="@this"
+                                        render=":checkForm:radiusSelector"/>
 
                             </h:commandButton>
 
@@ -78,7 +104,7 @@
                 <h:panelGroup id="result" layout="block">
 
                     <h:outputText value="#{checkBean.resultText}"
-                                  rendered="#{checkBean.hasResult}"/>
+                                  rendered="#{checkBean.hasResult and not facesContext.validationFailed}"/>
 
                 </h:panelGroup>
 
@@ -92,6 +118,14 @@
         <section id="history">
             <h3>История проверок</h3>
         </section>
+
+    </ui:define>
+
+    <ui:define name="scripts">
+
+        <h:outputScript library="js"
+                        name="coordinate-validation.js"
+                        target="body"/>
 
     </ui:define>
 
