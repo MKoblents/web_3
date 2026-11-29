@@ -80,3 +80,4 @@ Thumbs.db
 
 .env
 qodana.yaml
+.env.example
