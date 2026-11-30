@@ -1,0 +1,7 @@
+embed-server --server-config=standalone.xml --std-out=echo
+
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+
+data-source add --name=Web3DS --jndi-name=java:/jdbc/Web3DS --driver-name=postgresql --connection-url=jdbc:postgresql://db:5432/${env.DB_NAME} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --min-pool-size=2 --max-pool-size=20 --jta=true --enabled=true
+data-source add --name=Web3MigrationDS --jndi-name=java:/jdbc/Web3MigrationDS --driver-name=postgresql --connection-url=jdbc:postgresql://db:5432/${env.DB_NAME} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --min-pool-size=0 --max-pool-size=5 --jta=false --enabled=true
+stop-embedded-server
