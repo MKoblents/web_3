@@ -127,6 +127,8 @@ public class AreaCheckServlet extends HttpServlet {
                 .add("y", result.y())
                 .add("r", result.r())
                 .add("hit", result.hit())
+                .add("areaVersionId", result.areaVersionId())
+                .add("areaVersionNumber", result.areaVersionNumber())
                 .build();
     }
 }

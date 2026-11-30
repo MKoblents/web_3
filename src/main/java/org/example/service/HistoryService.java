@@ -60,4 +60,19 @@ public class HistoryService {
                 result.getExecutionTimeNs()
         );
     }
+    @Transactional
+    public HistoryItem getHistoryItem(Long userId, Long resultId) {
+        if (userId == null) {
+            throw new SecurityException("Authentication required");
+        }
+
+        if (resultId == null) {
+            throw new IllegalArgumentException("Result ID is required");
+        }
+
+        CheckResult result = checkResultRepository.findByIdAndUserId(resultId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Result not found"));
+
+        return toHistoryItem(result);
+    }
 }

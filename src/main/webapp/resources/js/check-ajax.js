@@ -59,6 +59,25 @@ function handleRadiusAjax(data) {
             break;
     }
 }
+function handleHistoryViewAjax(data) {
+    if (data.status === "begin") {
+        ajaxBusy = true;
+        setAjaxError("");
+        setCheckLoading(true);
+    }
+
+    if (data.status === "success") {
+        try {
+            initializeYSelectors();
+            drawArea();
+            drawHistoryPoints();
+            drawCheckedPoint();
+        } finally {
+            ajaxBusy = false;
+            setCheckLoading(false);
+        }
+    }
+}
 
 function handleAjaxError(data) {
     ajaxBusy = false;

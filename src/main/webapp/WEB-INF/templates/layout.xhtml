@@ -24,6 +24,10 @@
 
     <nav class="navigation">
 
+        <h:link outcome="/admin"
+                value="Управление областями"
+                rendered="#{currentUserBean.admin}"/>
+
         <h:link outcome="/index" value="Главная"/>
 
         <h:link outcome="/check"

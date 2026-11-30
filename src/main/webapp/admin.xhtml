@@ -1,0 +1,291 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">
+        Управление областями
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h2>Управление областями</h2>
+
+        <h:panelGroup id="adminPanel" layout="block">
+
+            <h:messages id="adminMessages"
+                        globalOnly="true"
+                        infoClass="success-message"
+                        errorClass="field-error"/>
+
+            <section class="admin-section">
+
+                <h3>Актуальная область</h3>
+
+                <h:panelGrid columns="2"
+                             styleClass="admin-details">
+
+                    <h:outputText value="Номер версии"/>
+                    <h:outputText value="#{adminBean.currentArea.versionNumber()}"/>
+
+                    <h:outputText value="Смещение X"/>
+                    <h:outputText value="#{adminBean.currentArea.dx()}"/>
+
+                    <h:outputText value="Смещение Y"/>
+                    <h:outputText value="#{adminBean.currentArea.dy()}"/>
+
+                    <h:outputText value="Угол поворота"/>
+                    <h:outputText value="#{adminBean.currentArea.angle()}°"/>
+
+                    <h:outputText value="Дата публикации"/>
+                    <h:outputText value="#{adminBean.currentArea.publishedAt()}"/>
+
+                </h:panelGrid>
+
+            </section>
+
+            <section class="admin-section">
+
+                <h3>Черновики</h3>
+
+                <h:form id="draftsForm">
+
+                    <h:commandButton value="Создать черновик"
+                                     action="#{adminBean.createDraft}">
+
+                        <f:ajax execute="@this"
+                                render=":adminPanel"
+                                resetValues="true"
+                                onevent="handleAdminAjax"/>
+
+                    </h:commandButton>
+
+                    <h:outputText value="Нет черновиков"
+                                  rendered="#{empty adminBean.drafts}"/>
+
+                    <h:dataTable value="#{adminBean.drafts}"
+                                 var="draft"
+                                 styleClass="history-table"
+                                 rendered="#{not empty adminBean.drafts}">
+
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            <h:outputText value="#{draft.id()}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">dx</f:facet>
+                            <h:outputText value="#{draft.dx()}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">dy</f:facet>
+                            <h:outputText value="#{draft.dy()}"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Угол</f:facet>
+                            <h:outputText value="#{draft.angle()}°"/>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Действие</f:facet>
+
+                            <h:commandButton value="Выбрать"
+                                             action="#{adminBean.selectDraft(draft.id())}">
+
+                                <f:ajax execute="@this"
+                                        render=":adminPanel"
+                                        resetValues="true"
+                                        onevent="handleAdminAjax"/>
+
+                            </h:commandButton>
+
+                        </h:column>
+
+                    </h:dataTable>
+
+                </h:form>
+
+            </section>
+
+            <h:panelGroup id="editorPanel"
+                          layout="block"
+                          styleClass="admin-section"
+                          rendered="#{adminBean.draftSelected}">
+
+                <h3>Редактирование черновика</h3>
+
+                <h:outputText value="ID: #{adminBean.selectedDraftId}"/>
+
+                <h:form id="editorForm">
+
+                    <h:panelGrid columns="3"
+                                 styleClass="admin-editor">
+
+                        <h:outputLabel for="dx" value="Смещение X"/>
+
+                        <h:inputText id="dx"
+                                     value="#{adminBean.dx}"
+                                     required="true"
+                                     requiredMessage="Введите смещение X"
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
+
+                        <h:message for="dx"
+                                   styleClass="field-error"/>
+
+                        <h:outputLabel for="dy" value="Смещение Y"/>
+
+                        <h:inputText id="dy"
+                                     value="#{adminBean.dy}"
+                                     required="true"
+                                     requiredMessage="Введите смещение Y"
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
+
+                        <h:message for="dy"
+                                   styleClass="field-error"/>
+
+                        <h:outputLabel for="angle" value="Угол поворота"/>
+
+                        <h:inputText id="angle"
+                                     value="#{adminBean.angle}"
+                                     required="true"
+                                     requiredMessage="Введите угол"
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
+
+                        <h:message for="angle"
+                                   styleClass="field-error"/>
+
+                    </h:panelGrid>
+
+                    <div class="admin-actions">
+
+                        <h:commandButton value="Сохранить"
+                                         action="#{adminBean.saveDraft}">
+
+                            <f:ajax execute="@form"
+                                    render=":adminPanel"
+                                    onevent="handleAdminAjax"/>
+
+                        </h:commandButton>
+
+                        <h:commandButton value="Опубликовать"
+                                         action="#{adminBean.publishDraft}"
+                                         styleClass="publish-button">
+
+                            <f:ajax execute="@form"
+                                    render=":adminPanel"
+                                    onevent="handleAdminAjax"/>
+
+                        </h:commandButton>
+
+                        <h:commandButton value="Отмена"
+                                         action="#{adminBean.clearSelection}">
+
+                            <f:ajax execute="@this"
+                                    render=":adminPanel"
+                                    resetValues="true"
+                                    onevent="handleAdminAjax"/>
+
+                        </h:commandButton>
+
+                    </div>
+
+                    <p class="admin-hint">
+                        Перед публикацией необходимо сохранить изменения.
+                        Опубликованную версию нельзя редактировать.
+                    </p>
+
+                </h:form>
+                <h3>Предпросмотр области</h3>
+
+                <div class="preview-controls">
+
+                    <label for="previewRadius">Радиус R: </label>
+
+                    <select id="previewRadius"
+                            onchange="updateAreaPreview()">
+
+                        <option value="1">1</option>
+                        <option value="1.5">1.5</option>
+                        <option value="2" selected="selected">2</option>
+                        <option value="2.5">2.5</option>
+                        <option value="3">3</option>
+
+                    </select>
+
+                </div>
+
+                <ui:include src="/WEB-INF/fragments/area-preview.xhtml"/>
+
+
+            </h:panelGroup>
+
+            <section class="admin-section">
+
+                <h3>Опубликованные версии</h3>
+
+                <h:dataTable value="#{adminBean.publishedAreas}"
+                             var="area"
+                             styleClass="history-table">
+
+                    <h:column>
+                        <f:facet name="header">Версия</f:facet>
+                        <h:outputText value="#{area.versionNumber()}"/>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">dx</f:facet>
+                        <h:outputText value="#{area.dx()}"/>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">dy</f:facet>
+                        <h:outputText value="#{area.dy()}"/>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Угол</f:facet>
+                        <h:outputText value="#{area.angle()}°"/>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Дата публикации</f:facet>
+                        <h:outputText value="#{area.publishedAt()}"/>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Статус</f:facet>
+
+                        <h:outputText
+                                value="Актуальная"
+                                styleClass="success-message"
+                                rendered="#{area.id() eq adminBean.currentArea.id()}"/>
+
+                        <h:outputText
+                                value="Архивная"
+                                rendered="#{area.id() ne adminBean.currentArea.id()}"/>
+
+                    </h:column>
+
+                </h:dataTable>
+
+            </section>
+
+        </h:panelGroup>
+
+    </ui:define>
+    <ui:define name="scripts">
+
+        <h:outputScript library="js"
+                        name="area-preview.js"
+                        target="body"/>
+
+    </ui:define>
+
+</ui:composition>

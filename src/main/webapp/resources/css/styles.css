@@ -567,3 +567,159 @@ input[type="submit"]:disabled {
     padding: 8px;
     text-align: center;
 }
+.admin-section {
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.admin-section h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.admin-details td {
+    padding: 8px 16px;
+}
+
+.admin-details td:first-child {
+    font-weight: 600;
+}
+
+.admin-editor {
+    margin-top: 16px;
+}
+
+.admin-editor td {
+    padding: 8px;
+}
+
+.admin-editor input[type="text"] {
+    width: 140px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.admin-section input[type="submit"] {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.publish-button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+.admin-hint {
+    font-size: 14px;
+    color: #777;
+}
+
+.success-message {
+    color: #15803d;
+}
+
+.admin-section .history-table {
+    margin-top: 16px;
+}
+.area-preview {
+    max-width: 420px;
+    margin: 20px auto;
+}
+
+.area-preview svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.preview-original {
+    fill: #999;
+    fill-opacity: 0.1;
+    stroke: #888;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.preview-transformed {
+    fill: #2563eb;
+    fill-opacity: 0.35;
+    stroke: #2563eb;
+    stroke-width: 1.5;
+}
+
+.preview-label {
+    font-size: 10px;
+    fill: #555;
+}
+
+.preview-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.preview-controls select {
+    padding: 6px 12px;
+}
+
+.preview-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.legend-original::before,
+.legend-transformed::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.legend-original::before {
+    border: 1px dashed #888;
+    background: #eee;
+}
+
+.legend-transformed::before {
+    border: 1px solid #2563eb;
+    background: rgba(37, 99, 235, 0.35);
+}
+.history-mode-notice {
+    padding: 16px;
+    margin: 16px 0;
+    border: 1px solid #d97706;
+    border-radius: 6px;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+.history-mode-notice p {
+    margin: 8px 0;
+}
+
+.history-mode-notice input[type="submit"] {
+    margin-top: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+}

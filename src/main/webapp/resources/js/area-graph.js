@@ -106,7 +106,7 @@ function getSelectedRadius() {
 }
 
 function drawArea() {
-    const r = getSelectedRadius();
+    const r = getDisplayedRadius();
     const rules = getCoordinateRules();
 
     if (!rules.rValues.includes(r)) {
@@ -136,6 +136,7 @@ function drawArea() {
         `A ${radius} ${radius} 0 0 1 ${CENTER_X} ${CENTER_Y + radius}`,
         "Z"
     ].join(" "));
+    applyAreaTransform();
 }
 
 function nearestAllowedY(y, values) {
@@ -160,6 +161,9 @@ function setSelectedY(y) {
 }
 
 function handleGraphClick(event) {
+    if (isHistoryMode()) {
+        return;
+    }
     const error = document.getElementById("graphError");
     const submit = document.getElementById("checkForm:submit");
 
@@ -210,34 +214,49 @@ function handleGraphClick(event) {
 }
 
 function drawCheckedPoint() {
+    if (isHistoryMode()) {
+        drawHistoricalPoint();
+        return;
+    }
     const marker = document.getElementById("checkedPoint");
     const result = document.getElementById("graphResult");
 
+    if (!marker) {
+        return;
+    }
+
+    marker.setAttribute("visibility", "hidden");
+
     if (!result || result.dataset.available !== "true") {
-        marker.setAttribute("visibility", "hidden");
+        return;
+    }
+
+    const transform = getCurrentAreaTransform();
+    const radiusButton = document.querySelector(
+        "#checkForm .radius-button.selected"
+    );
+
+    if (!transform || !radiusButton) {
+        return;
+    }
+
+    if (result.dataset.areaId !== transform.id) {
+        return;
+    }
+
+    if (Number(result.dataset.r) !== Number(radiusButton.value)) {
         return;
     }
 
     const x = Number(result.dataset.x);
     const y = Number(result.dataset.y);
-    const r = Number(result.dataset.r);
-
-    if (r !== getSelectedRadius()) {
-        marker.setAttribute("visibility", "hidden");
-        return;
-    }
+    const hit = result.dataset.hit === "true";
 
     marker.setAttribute("cx", toSvgX(x));
     marker.setAttribute("cy", toSvgY(y));
-
-    marker.setAttribute(
-        "fill",
-        result.dataset.hit === "true" ? "#16a34a" : "#dc2626"
-    );
-
+    marker.setAttribute("fill", hit ? "#16a34a" : "#dc2626");
     marker.setAttribute("visibility", "visible");
 }
-
 function initializeGraph() {
     const svg = document.getElementById("areaGraph");
 
@@ -253,36 +272,147 @@ function initializeGraph() {
     svg.addEventListener("click", handleGraphClick);
 }
 function drawHistoryPoints() {
-    const container = document.getElementById("historyPoints");
-    const history = document.querySelectorAll(
+    const group = document.getElementById("historyPoints");
+
+    if (!group) {
+        return;
+    }
+
+    group.replaceChildren();
+    if (isHistoryMode()) {
+        return;
+    }
+
+    const transform = getCurrentAreaTransform();
+    const radiusButton = document.querySelector(
+        "#checkForm .radius-button.selected"
+    );
+
+    if (!transform || !radiusButton) {
+        return;
+    }
+
+    const r = Number(radiusButton.value);
+
+    const points = document.querySelectorAll(
         "#historyData .history-point"
     );
 
-    const radius = getSelectedRadius();
+    points.forEach(point => {
+        if (point.dataset.areaId !== transform.id) {
+            return;
+        }
 
-    container.replaceChildren();
+        if (Number(point.dataset.r) !== r) {
+            return;
+        }
 
-    for (const point of history) {
         const x = Number(point.dataset.x);
         const y = Number(point.dataset.y);
-        const r = Number(point.dataset.r);
-
-        if (r !== radius) {
-            continue;
-        }
+        const hit = point.dataset.hit === "true";
 
         const marker = createSvgElement("circle", {
             cx: toSvgX(x),
             cy: toSvgY(y),
             r: 3,
-            fill: point.dataset.hit === "true"
-                ? "#16a34a"
-                : "#dc2626",
-            class: "history-marker"
+            fill: hit ? "#16a34a" : "#dc2626"
         });
 
-        container.appendChild(marker);
-    }
+        group.appendChild(marker);
+    });
 }
+function getCurrentAreaTransform() {
+    const element = document.getElementById("currentAreaData");
 
+    if (!element) {
+        return null;
+    }
+
+    const dx = Number(element.dataset.dx);
+    const dy = Number(element.dataset.dy);
+    const angle = Number(element.dataset.angle);
+
+    if (![dx, dy, angle].every(Number.isFinite)) {
+        return null;
+    }
+
+    return {
+        id: element.dataset.id,
+        version: element.dataset.version,
+        dx: dx,
+        dy: dy,
+        angle: angle
+    };
+}
+function applyAreaTransform() {
+    const shapes = document.getElementById("areaShapes");
+
+    if (!shapes) {
+        return;
+    }
+
+    const transform = getCurrentAreaTransform();
+
+    if (!transform) {
+        shapes.setAttribute("visibility", "hidden");
+        return;
+    }
+
+    const shiftX = transform.dx * SCALE;
+    const shiftY = -transform.dy * SCALE;
+    const rotation = -(transform.angle % 360);
+
+    if (!Number.isFinite(shiftX) || !Number.isFinite(shiftY)) {
+        shapes.setAttribute("visibility", "hidden");
+        return;
+    }
+
+    shapes.setAttribute(
+        "transform",
+        `translate(${shiftX} ${shiftY}) rotate(${rotation} ${CENTER_X} ${CENTER_Y})`
+    );
+
+    shapes.setAttribute("visibility", "visible");
+}
+function isHistoryMode() {
+    const element = document.getElementById("currentAreaData");
+
+    return element?.dataset.historyMode === "true";
+}
+function getDisplayedRadius() {
+    if (isHistoryMode()) {
+        const element = document.getElementById("currentAreaData");
+
+        return Number(element.dataset.r);
+    }
+
+    const button = document.querySelector(
+        "#checkForm .radius-button.selected"
+    );
+
+    return button ? Number(button.value) : NaN;
+}
+function drawHistoricalPoint() {
+    const marker = document.getElementById("checkedPoint");
+    const result = document.getElementById("historicalResultData");
+
+    if (!marker) {
+        return;
+    }
+
+    marker.setAttribute("visibility", "hidden");
+
+    if (!result) {
+        return;
+    }
+
+    const x = Number(result.dataset.x);
+    const y = Number(result.dataset.y);
+    const hit = result.dataset.hit === "true";
+
+    marker.setAttribute("cx", toSvgX(x));
+    marker.setAttribute("cy", toSvgY(y));
+    marker.setAttribute("fill", hit ? "#16a34a" : "#dc2626");
+    marker.setAttribute("visibility", "visible");
+}
 document.addEventListener("DOMContentLoaded", initializeGraph);
