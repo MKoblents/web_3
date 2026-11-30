@@ -106,7 +106,7 @@ function getSelectedRadius() {
 }
 
 function drawArea() {
-    const r = getSelectedRadius();
+    const r = getDisplayedRadius();
     const rules = getCoordinateRules();
 
     if (!rules.rValues.includes(r)) {
@@ -161,6 +161,9 @@ function setSelectedY(y) {
 }
 
 function handleGraphClick(event) {
+    if (isHistoryMode()) {
+        return;
+    }
     const error = document.getElementById("graphError");
     const submit = document.getElementById("checkForm:submit");
 
@@ -211,6 +214,10 @@ function handleGraphClick(event) {
 }
 
 function drawCheckedPoint() {
+    if (isHistoryMode()) {
+        drawHistoricalPoint();
+        return;
+    }
     const marker = document.getElementById("checkedPoint");
     const result = document.getElementById("graphResult");
 
@@ -272,6 +279,9 @@ function drawHistoryPoints() {
     }
 
     group.replaceChildren();
+    if (isHistoryMode()) {
+        return;
+    }
 
     const transform = getCurrentAreaTransform();
     const radiusButton = document.querySelector(
@@ -364,5 +374,45 @@ function applyAreaTransform() {
 
     shapes.setAttribute("visibility", "visible");
 }
+function isHistoryMode() {
+    const element = document.getElementById("currentAreaData");
 
+    return element?.dataset.historyMode === "true";
+}
+function getDisplayedRadius() {
+    if (isHistoryMode()) {
+        const element = document.getElementById("currentAreaData");
+
+        return Number(element.dataset.r);
+    }
+
+    const button = document.querySelector(
+        "#checkForm .radius-button.selected"
+    );
+
+    return button ? Number(button.value) : NaN;
+}
+function drawHistoricalPoint() {
+    const marker = document.getElementById("checkedPoint");
+    const result = document.getElementById("historicalResultData");
+
+    if (!marker) {
+        return;
+    }
+
+    marker.setAttribute("visibility", "hidden");
+
+    if (!result) {
+        return;
+    }
+
+    const x = Number(result.dataset.x);
+    const y = Number(result.dataset.y);
+    const hit = result.dataset.hit === "true";
+
+    marker.setAttribute("cx", toSvgX(x));
+    marker.setAttribute("cy", toSvgY(y));
+    marker.setAttribute("fill", hit ? "#16a34a" : "#dc2626");
+    marker.setAttribute("visibility", "visible");
+}
 document.addEventListener("DOMContentLoaded", initializeGraph);

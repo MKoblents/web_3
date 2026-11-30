@@ -82,6 +82,22 @@
                     <f:facet name="header">Время работы, нс</f:facet>
                     <h:outputText value="#{point.executionTimeNs()}"/>
                 </h:column>
+                <h:column>
+
+                    <f:facet name="header">Область</f:facet>
+
+                    <h:commandButton value="Просмотр"
+                                     action="#{checkBean.viewHistoricalResult(point.id())}"
+                                     onclick="if (ajaxBusy) return false;">
+
+                        <f:ajax execute="@this"
+                                render=":checkForm"
+                                onevent="handleHistoryViewAjax"
+                                onerror="handleAjaxError"/>
+
+                    </h:commandButton>
+
+                </h:column>
 
             </h:dataTable>
 
