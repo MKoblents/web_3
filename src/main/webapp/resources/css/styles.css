@@ -481,3 +481,46 @@ input[type="submit"]:disabled {
     stroke-width: 0.8;
     opacity: 0.85;
 }
+.login-section {
+    max-width: 380px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.login-form input[type="submit"] {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.user-navigation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
