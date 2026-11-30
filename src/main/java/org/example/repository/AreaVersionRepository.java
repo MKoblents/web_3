@@ -2,6 +2,7 @@ package org.example.repository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import org.example.entity.AreaStatus;
 import org.example.entity.AreaVersion;
@@ -62,5 +63,13 @@ public class AreaVersionRepository {
                 )
                 .setParameter("status", AreaStatus.DRAFT)
                 .getResultList();
+    }
+    public void lockPublication() {
+        entityManager.createQuery("""
+            SELECT a FROM AreaVersion a
+            WHERE a.versionNumber = 1
+            """, AreaVersion.class)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getSingleResult();
     }
 }
