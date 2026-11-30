@@ -1,6 +1,7 @@
 package org.example.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.example.dto.AuthenticatedUser;
@@ -9,6 +10,9 @@ import java.util.Optional;
 
 @ApplicationScoped
 public class SessionService {
+
+    @Inject
+    private CsrfService csrfService;
 
     public static final String USER_ATTRIBUTE = "authenticatedUser";
     private static final int SESSION_TIMEOUT = 30 * 60;
@@ -20,6 +24,7 @@ public class SessionService {
 
         session.setAttribute(USER_ATTRIBUTE, user);
         session.setMaxInactiveInterval(SESSION_TIMEOUT);
+        csrfService.generateToken(session);
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {

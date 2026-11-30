@@ -6,6 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.AuthenticatedUser;
+import org.example.service.CsrfService;
 import org.example.service.SessionService;
 
 @Named
@@ -14,6 +15,15 @@ public class CurrentUserBean {
 
     @Inject
     private SessionService sessionService;
+
+    @Inject
+    private CsrfService csrfService;
+
+    public String getCsrfToken() {
+        String token = csrfService.getToken(getRequest().getSession(false));
+
+        return token == null ? "" : token;
+    }
 
     public boolean isAuthenticated() {
         return sessionService.isAuthenticated(getRequest());
