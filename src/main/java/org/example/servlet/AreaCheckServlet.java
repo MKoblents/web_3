@@ -17,6 +17,7 @@ import org.example.json.JsonRequestParser;
 import org.example.json.JsonResponseWriter;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
+import org.example.service.SessionService;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -29,6 +30,9 @@ public class AreaCheckServlet extends HttpServlet {
 
     @Inject
     private JsonRequestParser parser;
+
+    @Inject
+    private SessionService sessionService;
 
     @Inject
     private AreaCheckService areaCheckService;
@@ -68,12 +72,18 @@ public class AreaCheckServlet extends HttpServlet {
         List<CheckResponse> results;
 
         try {
-            results = areaCheckService.checkBatch(requests);
+            results = areaCheckService.checkBatch(
+                    sessionService.requireUserId(request),
+                    requests
+            );
         } catch (PointValidationException e) {
             writeValidationError(response, e);
             return;
         } catch (IllegalArgumentException e) {
             JsonResponseWriter.writeError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            return;
+        } catch (SecurityException e) {
+            JsonResponseWriter.writeError(response, 401, "Authentication required");
             return;
         }
 

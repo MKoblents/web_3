@@ -27,6 +27,12 @@ public class SessionService {
         csrfService.generateToken(session);
     }
 
+    public Long requireUserId(HttpServletRequest request) {
+        return getCurrentUser(request)
+                .map(AuthenticatedUser::id)
+                .orElseThrow(() -> new SecurityException("Authentication required"));
+    }
+
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
 
