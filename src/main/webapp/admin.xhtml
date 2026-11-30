@@ -57,7 +57,8 @@
 
                         <f:ajax execute="@this"
                                 render=":adminPanel"
-                                resetValues="true"/>
+                                resetValues="true"
+                                onevent="handleAdminAjax"/>
 
                     </h:commandButton>
 
@@ -97,7 +98,8 @@
 
                                 <f:ajax execute="@this"
                                         render=":adminPanel"
-                                        resetValues="true"/>
+                                        resetValues="true"
+                                        onevent="handleAdminAjax"/>
 
                             </h:commandButton>
 
@@ -129,7 +131,8 @@
                                      value="#{adminBean.dx}"
                                      required="true"
                                      requiredMessage="Введите смещение X"
-                                     converterMessage="Введите число"/>
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
 
                         <h:message for="dx"
                                    styleClass="field-error"/>
@@ -140,7 +143,8 @@
                                      value="#{adminBean.dy}"
                                      required="true"
                                      requiredMessage="Введите смещение Y"
-                                     converterMessage="Введите число"/>
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
 
                         <h:message for="dy"
                                    styleClass="field-error"/>
@@ -151,7 +155,8 @@
                                      value="#{adminBean.angle}"
                                      required="true"
                                      requiredMessage="Введите угол"
-                                     converterMessage="Введите число"/>
+                                     converterMessage="Введите число"
+                                     oninput="updateAreaPreview()"/>
 
                         <h:message for="angle"
                                    styleClass="field-error"/>
@@ -164,7 +169,8 @@
                                          action="#{adminBean.saveDraft}">
 
                             <f:ajax execute="@form"
-                                    render=":adminPanel"/>
+                                    render=":adminPanel"
+                                    onevent="handleAdminAjax"/>
 
                         </h:commandButton>
 
@@ -173,7 +179,8 @@
                                          styleClass="publish-button">
 
                             <f:ajax execute="@form"
-                                    render=":adminPanel"/>
+                                    render=":adminPanel"
+                                    onevent="handleAdminAjax"/>
 
                         </h:commandButton>
 
@@ -182,7 +189,8 @@
 
                             <f:ajax execute="@this"
                                     render=":adminPanel"
-                                    resetValues="true"/>
+                                    resetValues="true"
+                                    onevent="handleAdminAjax"/>
 
                         </h:commandButton>
 
@@ -194,6 +202,27 @@
                     </p>
 
                 </h:form>
+                <h3>Предпросмотр области</h3>
+
+                <div class="preview-controls">
+
+                    <label for="previewRadius">Радиус R: </label>
+
+                    <select id="previewRadius"
+                            onchange="updateAreaPreview()">
+
+                        <option value="1">1</option>
+                        <option value="1.5">1.5</option>
+                        <option value="2" selected="selected">2</option>
+                        <option value="2.5">2.5</option>
+                        <option value="3">3</option>
+
+                    </select>
+
+                </div>
+
+                <ui:include src="/WEB-INF/fragments/area-preview.xhtml"/>
+
 
             </h:panelGroup>
 
@@ -249,6 +278,13 @@
             </section>
 
         </h:panelGroup>
+
+    </ui:define>
+    <ui:define name="scripts">
+
+        <h:outputScript library="js"
+                        name="area-preview.js"
+                        target="body"/>
 
     </ui:define>
 
