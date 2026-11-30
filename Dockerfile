@@ -3,17 +3,15 @@ FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /build
 
 COPY pom.xml .
-
-RUN mvn -B dependency:go-offline
-
 COPY src ./src
 
-RUN mvn -B clean package
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B clean package
 
-RUN mvn -B dependency:copy \
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B dependency:copy \
     -Dartifact=org.postgresql:postgresql:42.7.5 \
     -DoutputDirectory=/build/driver
-
 
 FROM quay.io/wildfly/wildfly:35.0.1.Final-jdk17
 
