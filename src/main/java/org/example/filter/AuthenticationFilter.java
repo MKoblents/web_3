@@ -73,7 +73,8 @@ public class AuthenticationFilter implements Filter {
     }
 
     private boolean isAdminPath(String path) {
-        return path.equals("/admin")
+        return path.equals("/admin.xhtml")
+                || path.equals("/admin")
                 || path.startsWith("/admin/")
                 || path.equals("/api/admin")
                 || path.startsWith("/api/admin/");
