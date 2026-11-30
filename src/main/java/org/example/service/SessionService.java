@@ -1,0 +1,58 @@
+package org.example.service;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.example.dto.AuthenticatedUser;
+
+import java.util.Optional;
+
+@ApplicationScoped
+public class SessionService {
+
+    public static final String USER_ATTRIBUTE = "authenticatedUser";
+    private static final int SESSION_TIMEOUT = 30 * 60;
+
+    public void login(HttpServletRequest request, AuthenticatedUser user) {
+        HttpSession session = request.getSession(true);
+
+        request.changeSessionId();
+
+        session.setAttribute(USER_ATTRIBUTE, user);
+        session.setMaxInactiveInterval(SESSION_TIMEOUT);
+    }
+
+    public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+
+        if (session == null) {
+            return Optional.empty();
+        }
+
+        Object attribute = session.getAttribute(USER_ATTRIBUTE);
+
+        if (attribute instanceof AuthenticatedUser user) {
+            return Optional.of(user);
+        }
+
+        return Optional.empty();
+    }
+
+    public boolean isAuthenticated(HttpServletRequest request) {
+        return getCurrentUser(request).isPresent();
+    }
+
+    public boolean isAdmin(HttpServletRequest request) {
+        return getCurrentUser(request)
+                .map(AuthenticatedUser::isAdmin)
+                .orElse(false);
+    }
+
+    public void logout(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+            session.invalidate();
+        }
+    }
+}
