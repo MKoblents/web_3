@@ -3,16 +3,20 @@
                 template="/WEB-INF/templates/layout.xhtml">
 
     <ui:define name="title">
-        Главная — Web Lab 3
+        Главная страница
     </ui:define>
 
     <ui:define name="content">
 
-        <h2>Проверка попадания точки в область</h2>
+        <h2>Лабораторная работа №3</h2>
 
-        <p>Веб-приложение на базе Jakarta Servlet и Jakarta Faces.</p>
+        <h:link outcome="/check"
+                value="Перейти к проверке точек"
+                rendered="#{currentUserBean.authenticated}"/>
 
-        <h:link outcome="/check" value="Перейти к проверке"/>
+        <h:link outcome="/login"
+                value="Войти в систему"
+                rendered="#{not currentUserBean.authenticated}"/>
 
     </ui:define>
 
