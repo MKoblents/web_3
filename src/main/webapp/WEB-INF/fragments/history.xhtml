@@ -1,77 +1,137 @@
-<ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets"
-                xmlns:h="jakarta.faces.html"
-                xmlns:f="jakarta.faces.core">
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets">
 
     <h:panelGroup id="historyPanel" layout="block">
 
-        <h:outputText value="История пока пуста"
-                      rendered="#{historyBean.historyEmpty}"/>
+        <h:form id="historyForm">
 
-        <h:panelGroup layout="block"
-                      rendered="#{not historyBean.historyEmpty}">
-            <p>
-                Всего проверок:
-                <h:outputText value="#{historyBean.size}"/>
-            </p>
+            <div class="history-toolbar">
+
+                <h:outputText value="Всего результатов: #{historyBean.size}"/>
+
+                <h:panelGroup>
+
+                    <h:outputLabel for="pageSize" value="Записей на странице: "/>
+
+                    <h:selectOneMenu id="pageSize"
+                                     value="#{historyBean.pageSize}">
+
+                        <f:selectItem itemValue="5" itemLabel="5"/>
+                        <f:selectItem itemValue="10" itemLabel="10"/>
+                        <f:selectItem itemValue="20" itemLabel="20"/>
+                        <f:selectItem itemValue="50" itemLabel="50"/>
+
+                        <f:ajax execute="@this"
+                                listener="#{historyBean.changePageSize()}"
+                                render=":historyPanel"
+                                onevent="handleHistoryAjax"
+                                onerror="handleAjaxError"/>
+
+                    </h:selectOneMenu>
+
+                </h:panelGroup>
+
+            </div>
+
+            <h:outputText value="История пока пуста"
+                          rendered="#{historyBean.historyEmpty}"/>
 
             <h:dataTable id="historyTable"
                          value="#{historyBean.results}"
                          var="point"
+                         rendered="#{not historyBean.historyEmpty}"
                          styleClass="history-table"
                          rowClasses="history-row-even,history-row-odd">
 
                 <h:column>
-
                     <f:facet name="header">X</f:facet>
-
                     <h:outputText value="#{point.x()}"/>
-
                 </h:column>
 
                 <h:column>
-
                     <f:facet name="header">Y</f:facet>
-
                     <h:outputText value="#{point.y()}"/>
-
                 </h:column>
 
                 <h:column>
-
                     <f:facet name="header">R</f:facet>
-
                     <h:outputText value="#{point.r()}"/>
-
                 </h:column>
 
                 <h:column>
-
                     <f:facet name="header">Результат</f:facet>
 
-                    <h:outputText
-                            value="#{point.hit() ? 'Попадание' : 'Промах'}"
-                            styleClass="#{point.hit() ? 'hit-result' : 'miss-result'}"/>
+                    <h:outputText value="#{point.hit() ? 'Попадание' : 'Промах'}"
+                                  styleClass="#{point.hit() ? 'hit-result' : 'miss-result'}"/>
+                </h:column>
 
+                <h:column>
+                    <f:facet name="header">Версия области</f:facet>
+                    <h:outputText value="#{point.areaVersionNumber()}"/>
+                </h:column>
+
+                <h:column>
+                    <f:facet name="header">Время проверки</f:facet>
+                    <h:outputText value="#{point.checkedAt()}"/>
+                </h:column>
+
+                <h:column>
+                    <f:facet name="header">Время работы, нс</f:facet>
+                    <h:outputText value="#{point.executionTimeNs()}"/>
                 </h:column>
 
             </h:dataTable>
-            <div id="historyData" hidden="hidden">
 
-                <ui:repeat value="#{historyBean.results}" var="point">
+            <h:panelGroup layout="block"
+                          styleClass="history-pagination"
+                          rendered="#{not historyBean.historyEmpty}">
 
-        <span class="history-point"
-              data-x="#{point.x()}"
-              data-y="#{point.y()}"
-              data-r="#{point.r()}"
-              data-hit="#{point.hit()}">
-        </span>
+                <h:commandButton value="Назад"
+                                 action="#{historyBean.previousPage}"
+                                 disabled="#{not historyBean.hasPrevious}"
+                                 onclick="if (ajaxBusy) return false;">
 
-                </ui:repeat>
+                    <f:ajax execute="@this"
+                            render=":historyPanel"
+                            onevent="handleHistoryAjax"
+                            onerror="handleAjaxError"/>
 
-            </div>
+                </h:commandButton>
 
-        </h:panelGroup>
+                <h:outputText value="Страница #{historyBean.currentPage} из #{historyBean.totalPages}"/>
+
+                <h:commandButton value="Далее"
+                                 action="#{historyBean.nextPage}"
+                                 disabled="#{not historyBean.hasNext}"
+                                 onclick="if (ajaxBusy) return false;">
+
+                    <f:ajax execute="@this"
+                            render=":historyPanel"
+                            onevent="handleHistoryAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
+
+            </h:panelGroup>
+
+        </h:form>
+
+        <div id="historyData" style="display: none;">
+
+            <ui:repeat value="#{historyBean.results}" var="point">
+
+                <span class="history-point"
+                      data-x="#{point.x()}"
+                      data-y="#{point.y()}"
+                      data-r="#{point.r()}"
+                      data-hit="#{point.hit()}"/>
+
+            </ui:repeat>
+
+        </div>
 
     </h:panelGroup>
 

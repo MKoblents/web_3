@@ -40,28 +40,6 @@ public class AreaCheckService {
     @Inject
     private CheckResultRepository checkResultRepository;
 
-    public CheckResponse check(CheckRequest request) {
-        return checkBatch(Collections.singletonList(request)).get(0);
-    }
-
-    public List<CheckResponse> checkBatch(List<CheckRequest> requests) {
-        validateBatch(requests);
-
-        List<CheckResponse> results = new ArrayList<>();
-
-        for (CheckRequest request : requests) {
-            boolean hit = areaChecker.isHit(request.toPoint(), request.r());
-
-            results.add(new CheckResponse(
-                    request.x(),
-                    request.y(),
-                    request.r(),
-                    hit
-            ));
-        }
-
-        return results;
-    }
 
     @Transactional(rollbackOn = Exception.class)
     public CheckResponse check(Long userId, CheckRequest request) {

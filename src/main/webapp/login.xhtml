@@ -1,0 +1,51 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">
+        Вход в систему
+    </ui:define>
+
+    <ui:define name="content">
+
+        <section class="login-section">
+
+            <h2>Вход в систему</h2>
+
+            <h:form id="loginForm" styleClass="login-form">
+
+                <h:outputLabel for="username" value="Логин"/>
+
+                <h:inputText id="username"
+                             value="#{loginBean.username}"
+                             required="true"
+                             requiredMessage="Введите логин"
+                             maxlength="64"/>
+
+                <h:message for="username" styleClass="field-error"/>
+
+                <h:outputLabel for="password" value="Пароль"/>
+
+                <h:inputSecret id="password"
+                               value="#{loginBean.password}"
+                               required="true"
+                               requiredMessage="Введите пароль"
+                               redisplay="false"/>
+
+                <h:message for="password" styleClass="field-error"/>
+
+                <h:messages globalOnly="true"
+                            styleClass="field-error"/>
+
+                <h:commandButton value="Войти"
+                                 action="#{loginBean.login}"/>
+
+            </h:form>
+
+        </section>
+
+    </ui:define>
+
+</ui:composition>

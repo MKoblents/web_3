@@ -7,6 +7,7 @@
 
 <h:head>
     <meta charset="UTF-8"/>
+    <meta name="csrf-token" content="#{currentUserBean.csrfToken}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
     <title>
@@ -21,9 +22,31 @@
 
     <ui:include src="/WEB-INF/fragments/header.xhtml"/>
 
-    <nav>
+    <nav class="navigation">
+
         <h:link outcome="/index" value="Главная"/>
-        <h:link outcome="/check" value="Проверка точек"/>
+
+        <h:link outcome="/check"
+                value="Проверка точек"
+                rendered="#{currentUserBean.authenticated}"/>
+
+        <h:link outcome="/login"
+                value="Войти"
+                rendered="#{not currentUserBean.authenticated}"/>
+
+        <h:panelGroup rendered="#{currentUserBean.authenticated}"
+                      styleClass="user-navigation">
+
+            <h:outputText value="#{currentUserBean.username}"
+                          escape="true"/>
+
+            <h:form id="logoutForm">
+                <h:commandButton value="Выйти"
+                                 action="#{currentUserBean.logout}"/>
+            </h:form>
+
+        </h:panelGroup>
+
     </nav>
 
     <main>

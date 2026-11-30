@@ -7,10 +7,13 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
+import org.example.dto.ValidationError;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
+import org.example.service.SessionService;
 import org.example.validation.CoordinateRules;
 
 import java.io.Serial;
@@ -39,6 +42,8 @@ public class CheckBean implements Serializable {
     public void init() {
         r = 1.0;
     }
+    @Inject
+    private SessionService sessionService;
 
     public void selectRadius(Double radius) {
         if (CoordinateRules.isValidR(radius)) {
@@ -49,21 +54,32 @@ public class CheckBean implements Serializable {
     public void check() {
         result = null;
 
+        FacesContext context = FacesContext.getCurrentInstance();
+        HttpServletRequest httpRequest = (HttpServletRequest) context.getExternalContext().getRequest();
+
         try {
+            Long userId = sessionService.requireUserId(httpRequest);
             CheckRequest request = new CheckRequest(x, y, r);
-            result = areaCheckService.check(request);
-            historyBean.add(result);
+            result = areaCheckService.check(userId, request);
+            historyBean.firstPage();
 
         } catch (PointValidationException e) {
-            FacesContext context = FacesContext.getCurrentInstance();
-
-            for (var error : e.getErrors()) {
+            for (ValidationError error : e.getErrors()) {
                 context.addMessage(null, new FacesMessage(
                         FacesMessage.SEVERITY_ERROR,
                         error.field() + ": " + error.message(),
                         null
                 ));
             }
+
+            context.validationFailed();
+
+        } catch (SecurityException e) {
+            context.addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_ERROR,
+                    "Необходимо войти в систему",
+                    null
+            ));
 
             context.validationFailed();
         }
