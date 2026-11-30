@@ -524,3 +524,46 @@ input[type="submit"]:disabled {
     gap: 12px;
     margin-left: auto;
 }
+.history-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.history-toolbar select {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.history-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.history-pagination input[type="submit"] {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.history-pagination input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 8px;
+    text-align: center;
+}

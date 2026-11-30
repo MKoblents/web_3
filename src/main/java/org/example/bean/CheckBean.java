@@ -29,6 +29,8 @@ public class CheckBean implements Serializable {
     @Inject
     private AreaCheckService areaCheckService;
 
+    @Inject
+    private HistoryBean historyBean;
 
     private Double x;
     private Double y;
@@ -59,6 +61,7 @@ public class CheckBean implements Serializable {
             Long userId = sessionService.requireUserId(httpRequest);
             CheckRequest request = new CheckRequest(x, y, r);
             result = areaCheckService.check(userId, request);
+            historyBean.firstPage();
 
         } catch (PointValidationException e) {
             for (ValidationError error : e.getErrors()) {

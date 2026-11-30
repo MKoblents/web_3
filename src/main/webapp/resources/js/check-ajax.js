@@ -71,3 +71,20 @@ function handleAjaxError(data) {
     console.error("Error message:", data.errorMessage);
     console.error("Response:", data.responseText);
 }
+function handleHistoryAjax(data) {
+    if (data.status === "begin") {
+        ajaxBusy = true;
+        setAjaxError("");
+        setCheckLoading(true);
+    }
+
+    if (data.status === "success") {
+        try {
+            drawHistoryPoints();
+            drawCheckedPoint();
+        } finally {
+            ajaxBusy = false;
+            setCheckLoading(false);
+        }
+    }
+}
