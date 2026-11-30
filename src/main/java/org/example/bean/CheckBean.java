@@ -8,11 +8,13 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.example.dto.AreaVersionDto;
 import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
 import org.example.dto.ValidationError;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
+import org.example.service.AreaVersionService;
 import org.example.service.SessionService;
 import org.example.validation.CoordinateRules;
 
@@ -30,6 +32,10 @@ public class CheckBean implements Serializable {
     private AreaCheckService areaCheckService;
 
     @Inject
+    private AreaVersionService areaVersionService;
+    private AreaVersionDto currentArea;
+
+    @Inject
     private HistoryBean historyBean;
 
     private Double x;
@@ -41,6 +47,10 @@ public class CheckBean implements Serializable {
     @PostConstruct
     public void init() {
         r = 1.0;
+        currentArea = areaVersionService.getCurrentArea();
+    }
+    public AreaVersionDto getCurrentArea() {
+        return currentArea;
     }
     @Inject
     private SessionService sessionService;
@@ -61,6 +71,7 @@ public class CheckBean implements Serializable {
             Long userId = sessionService.requireUserId(httpRequest);
             CheckRequest request = new CheckRequest(x, y, r);
             result = areaCheckService.check(userId, request);
+            currentArea = areaVersionService.getPublishedArea(result.areaVersionId());
             historyBean.firstPage();
 
         } catch (PointValidationException e) {

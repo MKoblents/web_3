@@ -85,7 +85,9 @@ public class AreaCheckService {
                     request.x(),
                     request.y(),
                     request.r(),
-                    hit
+                    hit,
+                    areaVersion.getId(),
+                    areaVersion.getVersionNumber()
             ));
         }
 

@@ -146,4 +146,19 @@ public class AreaVersionService {
                 area.getPublishedAt()
         );
     }
+    @Transactional
+    public AreaVersionDto getPublishedArea(Long areaId) {
+        if (areaId == null) {
+            throw new IllegalArgumentException("Area ID is required");
+        }
+
+        AreaVersion area = areaVersionRepository.findById(areaId)
+                .orElseThrow(() -> new IllegalArgumentException("Area not found"));
+
+        if (area.getStatus() != AreaStatus.PUBLISHED) {
+            throw new IllegalArgumentException("Area is not published");
+        }
+
+        return toDto(area);
+    }
 }

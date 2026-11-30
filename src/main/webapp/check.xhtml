@@ -39,7 +39,18 @@
             </div>
 
             <h:form id="checkForm">
+                <div id="currentAreaData"
+                     data-id="#{checkBean.currentArea.id()}"
+                     data-version="#{checkBean.currentArea.versionNumber()}"
+                     data-dx="#{checkBean.currentArea.dx()}"
+                     data-dy="#{checkBean.currentArea.dy()}"
+                     data-angle="#{checkBean.currentArea.angle()}"
+                     style="display: none;"/>
 
+                <p class="current-area-info">
+                    Версия области:
+                    <h:outputText value="#{checkBean.currentArea.versionNumber()}"/>
+                </p>
                 <h:panelGrid columns="3">
 
                     <h:outputLabel for="x" value="X:"/>
@@ -129,7 +140,8 @@
                          data-y="#{checkBean.hasResult ? checkBean.result.y() : ''}"
                          data-r="#{checkBean.hasResult ? checkBean.result.r() : ''}"
                          data-hit="#{checkBean.hasResult ? checkBean.result.hit() : false}"
-                         hidden="hidden">
+                         hidden="hidden"
+                         data-area-id="#{checkBean.hasResult ? checkBean.result.areaVersionId() : ''}">
                     </div>
 
                 </h:panelGroup>
