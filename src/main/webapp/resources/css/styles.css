@@ -342,15 +342,24 @@ label, .field-label {
     margin-top: 0.5rem;
 }
 
-.auth-alternate, .users-list {
+.auth-alternate {
     margin-top: var(--gap);
 }
 
-.promotion-form {
-    display: grid;
-    justify-items: start;
-    gap: 0.45rem;
-    max-width: 26rem;
+.user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+input.button-danger[type="submit"] {
+    color: var(--miss);
+    border-color: var(--miss);
+}
+
+input.button-danger[type="submit"]:hover:enabled {
+    background: #fff0f2;
+    border-color: var(--miss);
 }
 
 .workspace, .admin-grid {

@@ -38,6 +38,12 @@ public class WebSocketNotificationService {
         broadcast(sessionRegistry.getAdminSessions(), message);
     }
 
+    public void disconnectUser(Long userId) {
+        for (Session session : sessionRegistry.getUserSessions(userId)) {
+            closeSession(session, CloseReason.CloseCodes.VIOLATED_POLICY, "Account deleted");
+        }
+    }
+
     private void broadcast(List<Session> sessions, NotificationMessage message) {
         String json = message.toJson();
 

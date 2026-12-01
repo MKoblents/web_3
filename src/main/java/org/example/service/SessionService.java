@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.example.dto.AuthenticatedUser;
+import org.example.repository.UserRepository;
 
 import java.util.Optional;
 
@@ -14,7 +15,11 @@ public class SessionService {
     @Inject
     private CsrfService csrfService;
 
+    @Inject
+    private UserRepository userRepository;
+
     public static final String USER_ATTRIBUTE = "authenticatedUser";
+    private static final String VERIFIED_USER_ID = SessionService.class.getName() + ".verifiedUserId";
     private static final int SESSION_TIMEOUT = 30 * 60;
 
     public void login(HttpServletRequest request, AuthenticatedUser user) {
@@ -34,10 +39,23 @@ public class SessionService {
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
-        return getCurrentUser(request.getSession(false));
+        return readSessionUser(request.getSession(false)).filter(user -> {
+            if (user.id().equals(request.getAttribute(VERIFIED_USER_ID))) {
+                return true;
+            }
+            if (!userRepository.existsById(user.id())) {
+                return false;
+            }
+            request.setAttribute(VERIFIED_USER_ID, user.id());
+            return true;
+        });
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpSession session) {
+        return readSessionUser(session).filter(user -> userRepository.existsById(user.id()));
+    }
+
+    private Optional<AuthenticatedUser> readSessionUser(HttpSession session) {
         if (session == null) {
             return Optional.empty();
         }

@@ -14,41 +14,38 @@
         </div>
 
         <section class="card">
-            <h3>Выдать права администратора</h3>
+            <h3>Все аккаунты</h3>
             <h:messages globalOnly="true" infoClass="success-message" errorClass="field-error"/>
 
-            <h:outputText value="Нет пользователей, которых можно повысить."
-                          styleClass="empty-note" rendered="#{empty usersAdminBean.promotableUsers}"/>
-
-            <h:form id="promotionForm" styleClass="promotion-form" rendered="#{not empty usersAdminBean.promotableUsers}">
-                <h:outputLabel for="user" value="Пользователь"/>
-                <h:selectOneMenu id="user" value="#{usersAdminBean.selectedUserId}"
-                                 required="true" requiredMessage="Выберите пользователя.">
-                    <f:converter converterId="jakarta.faces.Long"/>
-                    <f:selectItem itemLabel="Выберите логин" itemValue="#{null}" noSelectionOption="true"/>
-                    <f:selectItems value="#{usersAdminBean.promotableUsers}" var="candidate"
-                                   itemValue="#{candidate.id()}" itemLabel="#{candidate.username()}"/>
-                </h:selectOneMenu>
-                <h:message for="user" styleClass="field-error"/>
-                <h:commandButton value="Сделать администратором" styleClass="button-primary"
-                                 action="#{usersAdminBean.promote}"/>
+            <h:form id="usersForm">
+                <div class="table-scroll bounded-table" role="region" aria-label="Список пользователей" tabindex="0">
+                    <h:dataTable id="accounts" value="#{usersAdminBean.users}" var="account" styleClass="history-table">
+                        <h:column>
+                            <f:facet name="header">Логин</f:facet>
+                            <h:outputText value="#{account.username()}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Роль</f:facet>
+                            <h:outputText value="#{account.isAdmin() ? 'Администратор' : 'Пользователь'}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Действия</f:facet>
+                            <div class="user-actions">
+                                <h:commandButton value="Повысить до админа" styleClass="button-primary"
+                                                 action="#{usersAdminBean.promote}" rendered="#{not account.isAdmin()}">
+                                    <f:param name="managedUserId" value="#{account.id()}"/>
+                                </h:commandButton>
+                                <h:commandButton value="Удалить" styleClass="button-danger"
+                                                 action="#{usersAdminBean.delete}" rendered="#{usersAdminBean.canDelete(account)}"
+                                                 onclick="if (!confirm('Удалить аккаунт и всю его историю? Это действие нельзя отменить.')) return false;">
+                                    <f:param name="managedUserId" value="#{account.id()}"/>
+                                </h:commandButton>
+                                <h:outputText value="—" rendered="#{account.isAdmin() and not usersAdminBean.canDelete(account)}"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </div>
             </h:form>
-        </section>
-
-        <section class="card users-list">
-            <h3>Все аккаунты</h3>
-            <div class="table-scroll bounded-table" role="region" aria-label="Список пользователей" tabindex="0">
-                <h:dataTable value="#{usersAdminBean.users}" var="account" styleClass="history-table">
-                    <h:column>
-                        <f:facet name="header">Логин</f:facet>
-                        <h:outputText value="#{account.username()}"/>
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Роль</f:facet>
-                        <h:outputText value="#{account.isAdmin() ? 'Администратор' : 'Пользователь'}"/>
-                    </h:column>
-                </h:dataTable>
-            </div>
         </section>
     </ui:define>
 </ui:composition>

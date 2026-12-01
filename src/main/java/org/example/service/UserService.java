@@ -1,11 +1,13 @@
 package org.example.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.example.dto.UserSummary;
 import org.example.entity.User;
 import org.example.entity.UserRole;
+import org.example.event.UserDeletedEvent;
 import org.example.repository.UserRepository;
 
 import java.util.List;
@@ -22,20 +24,19 @@ public class UserService {
     @Inject
     private PasswordService passwordService;
 
+    @Inject
+    private Event<UserDeletedEvent> userDeletedEvent;
+
     @Transactional
-    public void ensureUser(String username, String password, UserRole role) {
+    public void ensureAdmin(String username, String password) {
         if (username == null || username.isBlank() || username.length() > 64) {
             throw new IllegalArgumentException("Invalid username");
-        }
-
-        if (role == null) {
-            throw new IllegalArgumentException("Role is required");
         }
 
         var existing = userRepository.findByUsername(username);
 
         if (existing.isPresent()) {
-            if (role == UserRole.ADMIN && existing.get().getRole() != UserRole.ADMIN) {
+            if (existing.get().getRole() != UserRole.ADMIN) {
                 throw new IllegalStateException("User role conflict");
             }
             return;
@@ -46,7 +47,7 @@ public class UserService {
         }
 
         String passwordHash = passwordService.hash(password);
-        User user = new User(username, passwordHash, role);
+        User user = new User(username, passwordHash, UserRole.ADMIN);
 
         userRepository.save(user);
     }
@@ -79,14 +80,35 @@ public class UserService {
     @Transactional
     public void promoteToAdmin(Long adminId, Long userId) {
         requireAdmin(adminId);
+        requireUser(userId).promoteToAdmin();
+    }
 
-        if (userId == null) {
-            throw new IllegalArgumentException("Выберите пользователя.");
+    @Transactional
+    public void delete(Long adminId, Long userId) {
+        requireAdmin(adminId);
+        User user = requireUser(userId);
+
+        if (!canDelete(adminId, user.getId(), user.getUsername())) {
+            throw new IllegalArgumentException("Нельзя удалить стартового администратора или собственный аккаунт.");
         }
 
-        User user = userRepository.findById(userId)
+        if (!userRepository.deleteById(userId)) {
+            throw new IllegalArgumentException("Пользователь не найден.");
+        }
+        userDeletedEvent.fire(new UserDeletedEvent(userId));
+    }
+
+    public boolean canDelete(Long adminId, Long userId, String username) {
+        return adminId != null && !adminId.equals(userId)
+                && !username.equals(System.getenv("INITIAL_ADMIN_USERNAME"));
+    }
+
+    private User requireUser(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("Пользователь не найден.");
+        }
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден."));
-        user.promoteToAdmin();
     }
 
     private void requireAdmin(Long adminId) {

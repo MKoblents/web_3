@@ -23,6 +23,12 @@ public class UserRepository {
         return Optional.ofNullable(entityManager.find(User.class, id));
     }
 
+    public boolean existsById(Long id) {
+        return entityManager.createQuery("SELECT COUNT(u) FROM User u WHERE u.id = :id", Long.class)
+                .setParameter("id", id)
+                .getSingleResult() > 0;
+    }
+
     public Optional<User> findByUsername(String username) {
         return entityManager.createQuery(
                         "SELECT u FROM User u WHERE u.username = :username",
@@ -52,5 +58,11 @@ public class UserRepository {
                 ORDER BY u.username, u.id
                 """, UserSummary.class)
                 .getResultList();
+    }
+
+    public boolean deleteById(Long id) {
+        return entityManager.createQuery("DELETE FROM User u WHERE u.id = :id")
+                .setParameter("id", id)
+                .executeUpdate() == 1;
     }
 }
