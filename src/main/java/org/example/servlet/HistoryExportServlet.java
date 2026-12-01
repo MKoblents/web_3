@@ -1,22 +1,84 @@
 package org.example.servlet;
 
+import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.example.dto.HistoryItem;
+import org.example.json.JsonResponseWriter;
+import org.example.service.HistoryService;
+import org.example.service.SessionService;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class HistoryExportServlet extends HttpServlet {
 
-    @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
+    private static final String CSV_HEADER =
+            "id,x,y,r,hit,area_version_id,area_version_number,checked_at,execution_time_ns\r\n";
 
-        response.setContentType("text/plain");
-        response.setCharacterEncoding("UTF-8");
-//        todo
-        response.getWriter().println("HistoryExportServlet");
+    @Inject
+    private HistoryService historyService;
+
+    @Inject
+    private SessionService sessionService;
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        Long userId = requireUserId(request, response);
+        if (userId == null) {
+            return;
+        }
+
+        List<HistoryItem> batch = historyService.getExportBatch(userId, null);
+        setCsvHeaders(response);
+
+        var writer = new OutputStreamWriter(response.getOutputStream(), StandardCharsets.UTF_8);
+        writer.write(CSV_HEADER);
+
+        while (!batch.isEmpty()) {
+            for (HistoryItem item : batch) {
+                writer.write(toCsvRow(item));
+            }
+
+            batch = historyService.getExportBatch(userId, batch.get(batch.size() - 1));
+        }
+
+        writer.flush();
+    }
+
+    @Override
+    protected void doHead(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (requireUserId(request, response) != null) {
+            setCsvHeaders(response);
+        }
+    }
+
+    private Long requireUserId(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        try {
+            return sessionService.requireUserId(request);
+        } catch (SecurityException e) {
+            if ("HEAD".equals(request.getMethod())) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            } else {
+                JsonResponseWriter.writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required");
+            }
+            return null;
+        }
+    }
+
+    private void setCsvHeaders(HttpServletResponse response) {
+        response.setContentType("text/csv");
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setHeader("Content-Disposition", "attachment; filename=\"history.csv\"");
+        response.setHeader("Cache-Control", "no-store");
+    }
+
+    private String toCsvRow(HistoryItem item) {
+        return item.id() + "," + item.x() + "," + item.y() + "," + item.r() + "," + item.hit()
+                + "," + item.areaVersionId() + "," + item.areaVersionNumber() + "," + item.checkedAt()
+                + "," + item.executionTimeNs() + "\r\n";
     }
 }

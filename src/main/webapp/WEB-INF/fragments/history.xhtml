@@ -118,6 +118,10 @@
 
                 <h:outputText value="Найдено: #{historyBean.size}"/>
 
+                <h:outputLink value="#{request.contextPath}/api/history/export">
+                    Скачать всю историю (CSV)
+                </h:outputLink>
+
                 <div class="history-page-size">
 
                     <h:outputLabel for="pageSize"

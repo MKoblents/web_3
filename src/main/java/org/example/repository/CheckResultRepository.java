@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import org.example.dto.HistoryFilter;
+import org.example.dto.HistoryItem;
 import org.example.entity.CheckResult;
 
 import java.util.ArrayList;
@@ -58,6 +59,30 @@ public class CheckResultRepository {
                 .setParameter("userId", userId)
                 .getSingleResult();
     }
+
+    public List<HistoryItem> findExportBatch(Long userId, HistoryItem cursor, int limit) {
+        String cursorCondition = cursor == null ? "" : """
+                AND (c.checkedAt < :checkedAt OR (c.checkedAt = :checkedAt AND c.id < :id))
+                """;
+
+        TypedQuery<HistoryItem> query = entityManager.createQuery("""
+                SELECT NEW org.example.dto.HistoryItem(
+                    c.id, a.id, a.versionNumber, c.x, c.y, c.r, c.hit, c.checkedAt, c.executionTimeNs
+                )
+                FROM CheckResult c JOIN c.areaVersion a
+                WHERE c.user.id = :userId
+                """ + cursorCondition + "ORDER BY c.checkedAt DESC, c.id DESC", HistoryItem.class)
+                .setParameter("userId", userId)
+                .setMaxResults(limit);
+
+        if (cursor != null) {
+            query.setParameter("checkedAt", cursor.checkedAt());
+            query.setParameter("id", cursor.id());
+        }
+
+        return query.getResultList();
+    }
+
     public List<CheckResult> findFiltered(Long userId, HistoryFilter filter, int offset, int limit) {
         String jpql = "SELECT c FROM CheckResult c " +
                 "JOIN FETCH c.areaVersion " +
