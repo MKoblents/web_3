@@ -9,33 +9,27 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.example.dto.CheckRequest;
-import org.example.dto.CheckResponse;
+import org.example.exception.IdempotencyConflictException;
+import org.example.exception.PointValidationException;
 import org.example.exception.RequestTooLargeException;
 import org.example.http.RequestBodyReader;
-import org.example.json.JsonRequestParser;
 import org.example.json.JsonResponseWriter;
-import org.example.exception.PointValidationException;
-import org.example.service.AreaCheckService;
+import org.example.service.AreaCheckApiService;
 import org.example.service.SessionService;
 
 import java.io.IOException;
-import java.io.StringReader;
-import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 public class AreaCheckServlet extends HttpServlet {
 
-    @Inject
-    private JsonRequestParser parser;
+    private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
+    private static final int MAX_KEY_LENGTH = 255;
 
     @Inject
     private SessionService sessionService;
 
     @Inject
-    private AreaCheckService areaCheckService;
+    private AreaCheckApiService areaCheckApiService;
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -48,18 +42,23 @@ public class AreaCheckServlet extends HttpServlet {
             return;
         }
 
-        List<CheckRequest> requests;
-
+        String result;
         try {
+            Long userId = sessionService.requireUserId(request);
+            String key = readIdempotencyKey(request);
             byte[] body = RequestBodyReader.read(request);
-            String json = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body)).toString();
-
-            requests = parser.parse(new StringReader(json));
+            result = areaCheckApiService.check(userId, key, body);
         } catch (RequestTooLargeException e) {
             JsonResponseWriter.writeError(response, 413, e.getMessage());
             return;
         } catch (CharacterCodingException e) {
             JsonResponseWriter.writeError(response, 400, "Invalid UTF-8 encoding");
+            return;
+        } catch (PointValidationException e) {
+            writeValidationError(response, e);
+            return;
+        } catch (IdempotencyConflictException e) {
+            JsonResponseWriter.writeError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
             return;
         } catch (IllegalArgumentException e) {
             JsonResponseWriter.writeError(response, 400, e.getMessage());
@@ -67,33 +66,27 @@ public class AreaCheckServlet extends HttpServlet {
         } catch (JsonException e) {
             JsonResponseWriter.writeError(response, 400, "Invalid JSON");
             return;
-        }
-
-        List<CheckResponse> results;
-
-        try {
-            results = areaCheckService.checkBatch(
-                    sessionService.requireUserId(request),
-                    requests
-            );
-        } catch (PointValidationException e) {
-            writeValidationError(response, e);
-            return;
-        } catch (IllegalArgumentException e) {
-            JsonResponseWriter.writeError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-            return;
         } catch (SecurityException e) {
             JsonResponseWriter.writeError(response, 401, "Authentication required");
             return;
         }
 
-        JsonArrayBuilder resultArray = Json.createArrayBuilder();
+        JsonResponseWriter.writeSerialized(response, HttpServletResponse.SC_OK, result);
+    }
 
-        for (CheckResponse result : results) {
-            resultArray.add(toJson(result));
+    private String readIdempotencyKey(HttpServletRequest request) {
+        var values = request.getHeaders(IDEMPOTENCY_KEY);
+        if (!values.hasMoreElements()) {
+            return null;
         }
 
-        JsonResponseWriter.write(response, HttpServletResponse.SC_OK, resultArray.build());
+        String key = values.nextElement();
+        if (values.hasMoreElements() || key.isEmpty() || key.length() > MAX_KEY_LENGTH
+                || !key.chars().allMatch(c -> c >= '!' && c <= '~' && c != ',')) {
+            throw new IllegalArgumentException("Invalid Idempotency-Key");
+        }
+
+        return key;
     }
 
     private boolean isJsonRequest(HttpServletRequest request) {
@@ -119,16 +112,5 @@ public class AreaCheckServlet extends HttpServlet {
                 .build();
 
         JsonResponseWriter.write(response, HttpServletResponse.SC_BAD_REQUEST, body);
-    }
-
-    private JsonObject toJson(CheckResponse result) {
-        return Json.createObjectBuilder()
-                .add("x", result.x())
-                .add("y", result.y())
-                .add("r", result.r())
-                .add("hit", result.hit())
-                .add("areaVersionId", result.areaVersionId())
-                .add("areaVersionNumber", result.areaVersionNumber())
-                .build();
     }
 }
