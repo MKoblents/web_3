@@ -73,9 +73,6 @@ public class AreaVersionService {
             draft.updateTransform(dx, dy, angle);
 
             areaVersionRepository.flush();
-            draft.updateTransform(dx, dy, angle);
-
-            areaVersionRepository.flush();
 
             draftUpdatedEvent.fire(new DraftUpdatedEvent(draft.getId()));
 
@@ -93,9 +90,10 @@ public class AreaVersionService {
             areaVersionRepository.lockPublication();
 
             AreaVersion draft = requireDraft(draftId);
+            validateLockVersion(draft, expectedLockVersion);
 
             AreaVersion latest = areaVersionRepository.findLatestPublished()
-                .orElseThrow(() -> new IllegalStateException("No published area"));
+                    .orElseThrow(() -> new IllegalStateException("No published area"));
 
             long nextVersion = Math.addExact(latest.getVersionNumber(), 1L);
 
