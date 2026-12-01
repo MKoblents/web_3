@@ -381,7 +381,8 @@
 
             <ui:repeat value="#{historyBean.results}" var="point">
 
-                <span data-x="#{point.x()}"
+                <span class="history-point"
+                      data-x="#{point.x()}"
                       data-y="#{point.y()}"
                       data-r="#{point.r()}"
                       data-hit="#{point.hit()}"
