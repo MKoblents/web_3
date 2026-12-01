@@ -15,6 +15,7 @@ import java.util.List;
 public class HistoryService {
 
     private static final int MAX_PAGE_SIZE = 50;
+    private static final int EXPORT_BATCH_SIZE = 500;
 
     @Inject
     private CheckResultRepository checkResultRepository;
@@ -88,6 +89,15 @@ public class HistoryService {
                 ));
 
         return toHistoryItem(result);
+    }
+
+    @Transactional
+    public List<HistoryItem> getExportBatch(Long userId, HistoryItem cursor) {
+        if (userId == null) {
+            throw new SecurityException("Authentication required");
+        }
+
+        return checkResultRepository.findExportBatch(userId, cursor, EXPORT_BATCH_SIZE);
     }
 
     private void validateParameters(
