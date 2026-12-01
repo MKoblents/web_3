@@ -123,6 +123,11 @@ document.addEventListener("app:notification", event => {
             areaRefreshPending = true;
             break;
 
+        case "RESYNC_REQUIRED":
+            historyRefreshPending = true;
+            areaRefreshPending = true;
+            break;
+
         default:
             return;
     }
