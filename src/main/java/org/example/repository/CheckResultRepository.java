@@ -3,8 +3,11 @@ package org.example.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import org.example.dto.HistoryFilter;
 import org.example.entity.CheckResult;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,5 +57,94 @@ public class CheckResultRepository {
                 )
                 .setParameter("userId", userId)
                 .getSingleResult();
+    }
+    public List<CheckResult> findFiltered(
+            Long userId,
+            HistoryFilter filter,
+            int offset,
+            int limit
+    ) {
+        String jpql = "SELECT c FROM CheckResult c " +
+                "JOIN FETCH c.areaVersion a " +
+                buildWhereClause(filter) +
+                " ORDER BY " +
+                filter.sortField().getExpression() + " " +
+                filter.sortDirection().name() +
+                ", c.id DESC";
+
+        TypedQuery<CheckResult> query = entityManager.createQuery(
+                jpql,
+                CheckResult.class
+        );
+
+        bindFilterParameters(query, userId, filter);
+
+        return query
+                .setFirstResult(offset)
+                .setMaxResults(limit)
+                .getResultList();
+    }
+
+    public long countFiltered(Long userId, HistoryFilter filter) {
+        String jpql = "SELECT COUNT(c) FROM CheckResult c " +
+                "JOIN c.areaVersion a " +
+                buildWhereClause(filter);
+
+        TypedQuery<Long> query = entityManager.createQuery(
+                jpql,
+                Long.class
+        );
+
+        bindFilterParameters(query, userId, filter);
+
+        return query.getSingleResult();
+    }
+
+    private String buildWhereClause(HistoryFilter filter) {
+        List<String> conditions = new ArrayList<>();
+
+        conditions.add("c.user.id = :userId");
+
+        if (filter.areaVersionId() != null) {
+            conditions.add("a.id = :areaVersionId");
+        }
+
+        if (filter.hit() != null) {
+            conditions.add("c.hit = :hit");
+        }
+
+        if (filter.from() != null) {
+            conditions.add("c.checkedAt >= :from");
+        }
+
+        if (filter.to() != null) {
+            conditions.add("c.checkedAt <= :to");
+        }
+
+        return "WHERE " + String.join(" AND ", conditions);
+    }
+
+    private void bindFilterParameters(
+            TypedQuery<?> query,
+            Long userId,
+            HistoryFilter filter
+    ) {
+        query.setParameter("userId", userId);
+
+        if (filter.areaVersionId() != null) {
+            query.setParameter("areaVersionId", filter.areaVersionId());
+        }
+
+        if (filter.hit() != null) {
+            query.setParameter("hit", filter.hit());
+        }
+
+        if (filter.from() != null) {
+            query.setParameter("from", filter.from());
+        }
+
+        if (filter.to() != null) {
+            query.setParameter("to", filter.to());
+        }
     }
 }
