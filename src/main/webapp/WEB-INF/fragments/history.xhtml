@@ -7,8 +7,6 @@
 
     <h:panelGroup id="historyPanel" layout="block">
 
-        <h2>История проверок</h2>
-
         <h:form id="historyFilterForm">
 
             <div class="history-filters">
@@ -83,6 +81,7 @@
             <div class="history-filter-actions">
 
                 <h:commandButton value="Применить"
+                                 styleClass="button-primary"
                                  action="#{historyBean.applyFilters}"
                                  onclick="if (ajaxBusy) return false;">
 
@@ -118,7 +117,7 @@
 
                 <h:outputText value="Найдено: #{historyBean.size}"/>
 
-                <h:outputLink value="#{request.contextPath}/api/history/export">
+                <h:outputLink value="#{request.contextPath}/api/history/export" styleClass="button">
                     Скачать всю историю (CSV)
                 </h:outputLink>
 
@@ -151,6 +150,9 @@
                           styleClass="history-empty"
                           rendered="#{historyBean.historyEmpty}"/>
 
+            <h:panelGroup layout="block" styleClass="table-scroll"
+                          rendered="#{not historyBean.historyEmpty}"
+                          pt:role="region" pt:aria-label="Таблица истории" pt:tabindex="0">
             <h:dataTable id="historyTable"
                          value="#{historyBean.results}"
                          var="point"
@@ -341,6 +343,7 @@
                 </h:column>
 
             </h:dataTable>
+            </h:panelGroup>
 
             <div class="history-pagination">
 

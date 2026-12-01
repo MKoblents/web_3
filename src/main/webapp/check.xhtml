@@ -28,7 +28,10 @@
             </h:commandButton>
         </h:form>
 
-        <h2>Проверка попадания точки</h2>
+        <div class="page-heading">
+            <p class="eyebrow">Геометрия</p>
+            <h2>Проверка попадания точки</h2>
+        </div>
 
         <div id="coordinateRules"
              data-min-x="#{coordinateOptionsBean.minX}"
@@ -38,7 +41,8 @@
              hidden="hidden">
         </div>
 
-        <section id="point-form">
+        <div class="workspace">
+        <section id="point-form" class="card">
             <h3>Координаты</h3>
 
             <div id="ajaxLoading"
@@ -104,9 +108,9 @@
                     <h:panelGroup id="pointInputPanel"
                                   layout="block"
                                   rendered="#{not checkBean.historyMode}">
-                        <h:panelGrid columns="3">
+                        <div class="point-fields">
 
-                            <h:outputLabel for="x" value="X:"/>
+                            <h:outputLabel for="x" value="Координата X"/>
 
                             <h:inputText id="x"
                                          value="#{checkBean.x}"
@@ -119,12 +123,15 @@
 
                             </h:inputText>
 
+                            <p class="field-hint">
+                                Допустимый диапазон: #{coordinateOptionsBean.minX} — #{coordinateOptionsBean.maxX}
+                            </p>
                             <h:panelGroup layout="block">
                                 <span id="xClientError" class="field-error"></span>
                                 <h:message for="x" styleClass="field-error"/>
                             </h:panelGroup>
 
-                            <h:outputText value="Y:"/>
+                            <span class="field-label">Координата Y</span>
 
                             <components:ySelector id="y"
                                                   value="#{checkBean.y}"
@@ -132,11 +139,9 @@
                                                   required="true"
                                                   requiredMessage="Выберите Y"/>
 
-                            <h:panelGroup/>
+                            <span class="field-label">Радиус R</span>
 
-                            <h:outputText value="R:"/>
-
-                            <h:panelGroup id="radiusSelector" layout="block">
+                            <h:panelGroup id="radiusSelector" layout="block" styleClass="radius-options">
 
                                 <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
 
@@ -155,16 +160,7 @@
 
                             </h:panelGroup>
 
-                            <h:panelGroup/>
-
-                        </h:panelGrid>
-
-                        <p>
-                            Допустимый X:
-                            <h:outputText value="#{coordinateOptionsBean.minX}"/>
-                            —
-                            <h:outputText value="#{coordinateOptionsBean.maxX}"/>
-                        </p>
+                        </div>
 
                     </h:panelGroup>
                     <h:panelGroup rendered="#{checkBean.historyMode}">
@@ -181,6 +177,7 @@
 
                     <h:commandButton id="submit"
                                      value="Проверить"
+                                     styleClass="button-primary"
                                      action="#{checkBean.check}"
                                      rendered="#{not checkBean.historyMode}"
                                      onclick="if (ajaxBusy || !validateCheckForm()) return false;">
@@ -199,6 +196,7 @@
                     <h:panelGroup id="result" layout="block">
 
                         <h:outputText value="#{checkBean.resultText}"
+                                      styleClass="#{checkBean.hasResult and checkBean.result.hit() ? 'result-badge hit' : 'result-badge miss'}"
                                       rendered="#{not checkBean.historyMode and checkBean.hasResult and not facesContext.validationFailed}"/>
 
                         <div id="graphResult"
@@ -218,15 +216,21 @@
 
         </section>
 
-        <section id="area">
+        <section id="area" class="card">
 
             <h3>Координатная плоскость</h3>
 
             <ui:include src="/WEB-INF/fragments/area.xhtml"/>
+            <p class="graph-hint">Нажмите на график, чтобы проверить точку.</p>
+            <div class="graph-legend">
+                <span class="legend-hit">Попадание</span>
+                <span class="legend-miss">Промах</span>
+            </div>
 
         </section>
+        </div>
 
-        <section id="history">
+        <section id="history" class="card">
             <h3>История проверок</h3>
 
             <ui:include src="/WEB-INF/fragments/history.xhtml"/>

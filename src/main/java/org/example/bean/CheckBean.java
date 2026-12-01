@@ -49,7 +49,7 @@ public class CheckBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        r = 1.0;
+        r = 3.0;
         currentArea = areaVersionService.getCurrentArea();
     }
     public AreaVersionDto getCurrentArea() {

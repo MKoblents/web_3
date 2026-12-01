@@ -20,19 +20,20 @@
 
 <h:body>
 
+    <div class="site-top">
     <ui:include src="/WEB-INF/fragments/header.xhtml"/>
 
-    <nav class="navigation">
-
-        <h:link outcome="/admin"
-                value="Управление областями"
-                rendered="#{currentUserBean.admin}"/>
+    <nav class="navigation page-width" aria-label="Основная навигация">
 
         <h:link outcome="/index" value="Главная"/>
 
         <h:link outcome="/check"
                 value="Проверка точек"
                 rendered="#{currentUserBean.authenticated}"/>
+
+        <h:link outcome="/admin"
+                value="Управление областями"
+                rendered="#{currentUserBean.admin}"/>
 
         <h:link outcome="/login"
                 value="Войти"
@@ -52,8 +53,9 @@
         </h:panelGroup>
 
     </nav>
+    </div>
 
-    <main>
+    <main class="page-width main-content">
         <ui:insert name="content"/>
     </main>
 
