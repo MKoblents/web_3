@@ -8,6 +8,7 @@
     <h:panelGroup id="historyPanel" layout="block">
 
         <h:form id="historyFilterForm">
+            <h:inputHidden id="timeZone" value="#{historyBean.timeZone}" pt:data-browser-time-zone="true"/>
 
             <div class="history-filters">
 
@@ -57,26 +58,30 @@
                 <div class="history-filter-field">
 
                     <h:outputLabel for="from"
-                                   value="Начало периода (UTC)"/>
+                                   value="Начало периода"/>
 
                     <h:inputText id="from"
                                  value="#{historyBean.from}"
-                                 pt:type="datetime-local"/>
+                                 pt:type="datetime-local"
+                                 pt:aria-describedby="historyTimeZone"/>
 
                 </div>
 
                 <div class="history-filter-field">
 
                     <h:outputLabel for="to"
-                                   value="Конец периода (UTC)"/>
+                                   value="Конец периода"/>
 
                     <h:inputText id="to"
                                  value="#{historyBean.to}"
-                                 pt:type="datetime-local"/>
+                                 pt:type="datetime-local"
+                                 pt:aria-describedby="historyTimeZone"/>
 
                 </div>
 
             </div>
+
+            <p id="historyTimeZone" class="field-hint">Часовой пояс: <span data-time-zone-label="true">UTC</span></p>
 
             <div class="history-filter-actions">
 
@@ -117,7 +122,8 @@
 
                 <h:outputText value="Найдено: #{historyBean.size}"/>
 
-                <h:outputLink value="#{request.contextPath}/api/history/export" styleClass="button">
+                <h:outputLink value="#{request.contextPath}/api/history/export" styleClass="button"
+                              pt:data-time-zone-export="true">
                     Скачать всю историю (CSV)
                 </h:outputLink>
 
@@ -295,7 +301,7 @@
 
                     </f:facet>
 
-                    <h:outputText value="#{point.checkedAt()}"/>
+                    <time datetime="#{point.checkedAt()}">#{point.checkedAt()}</time>
 
                 </h:column>
 
@@ -318,7 +324,9 @@
 
                     </f:facet>
 
-                    <h:outputText value="#{point.executionTimeNs()}"/>
+                    <h:outputText value="#{point.executionTimeNs()}">
+                        <f:convertNumber locale="ru" groupingUsed="true"/>
+                    </h:outputText>
 
                 </h:column>
 

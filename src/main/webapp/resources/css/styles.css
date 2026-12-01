@@ -621,6 +621,10 @@ ul.field-error, ul.success-message {
     gap: 0.3rem;
 }
 
+#historyTimeZone {
+    margin-top: 0.5rem;
+}
+
 .history-filter-actions, .history-toolbar, .history-page-size,
 .history-pagination, .admin-actions, .preview-controls {
     display: flex;

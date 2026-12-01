@@ -12,6 +12,9 @@ import org.example.service.SessionService;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class HistoryExportServlet extends HttpServlet {
@@ -32,6 +35,14 @@ public class HistoryExportServlet extends HttpServlet {
             return;
         }
 
+        DateTimeFormatter dateFormat;
+        try {
+            dateFormat = getDateFormat(request);
+        } catch (DateTimeException e) {
+            JsonResponseWriter.writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid time zone");
+            return;
+        }
+
         List<HistoryItem> batch = historyService.getExportBatch(userId, null);
         setCsvHeaders(response);
 
@@ -40,7 +51,7 @@ public class HistoryExportServlet extends HttpServlet {
 
         while (!batch.isEmpty()) {
             for (HistoryItem item : batch) {
-                writer.write(toCsvRow(item));
+                writer.write(toCsvRow(item, dateFormat));
             }
 
             batch = historyService.getExportBatch(userId, batch.get(batch.size() - 1));
@@ -51,9 +62,22 @@ public class HistoryExportServlet extends HttpServlet {
 
     @Override
     protected void doHead(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (requireUserId(request, response) != null) {
-            setCsvHeaders(response);
+        if (requireUserId(request, response) == null) {
+            return;
         }
+
+        try {
+            getDateFormat(request);
+            setCsvHeaders(response);
+        } catch (DateTimeException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        }
+    }
+
+    private DateTimeFormatter getDateFormat(HttpServletRequest request) {
+        String timeZone = request.getParameter("timeZone");
+        return timeZone == null ? DateTimeFormatter.ISO_INSTANT
+                : DateTimeFormatter.ISO_OFFSET_DATE_TIME.withZone(ZoneId.of(timeZone));
     }
 
     private Long requireUserId(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -76,9 +100,9 @@ public class HistoryExportServlet extends HttpServlet {
         response.setHeader("Cache-Control", "no-store");
     }
 
-    private String toCsvRow(HistoryItem item) {
+    private String toCsvRow(HistoryItem item, DateTimeFormatter dateFormat) {
         return item.id() + "," + item.x() + "," + item.y() + "," + item.r() + "," + item.hit()
-                + "," + item.areaVersionId() + "," + item.areaVersionNumber() + "," + item.checkedAt()
+                + "," + item.areaVersionId() + "," + item.areaVersionNumber() + "," + dateFormat.format(item.checkedAt())
                 + "," + item.executionTimeNs() + "\r\n";
     }
 }

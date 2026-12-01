@@ -44,7 +44,7 @@
                     <h:outputText value="#{adminBean.currentArea.angle()}°"/>
 
                     <h:outputText value="Дата публикации"/>
-                    <h:outputText value="#{adminBean.currentArea.publishedAt()}"/>
+                    <time datetime="#{adminBean.currentArea.publishedAt()}">#{adminBean.currentArea.publishedAt()}</time>
 
                 </h:panelGrid>
 
@@ -306,7 +306,7 @@
 
                     <h:column>
                         <f:facet name="header">Дата публикации</f:facet>
-                        <h:outputText value="#{area.publishedAt()}"/>
+                        <time datetime="#{area.publishedAt()}">#{area.publishedAt()}</time>
                     </h:column>
 
                     <h:column>

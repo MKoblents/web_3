@@ -64,6 +64,7 @@
     </main>
 
     <ui:insert name="scripts"/>
+    <h:outputScript library="js" name="local-time.js" target="body"/>
     <h:panelGroup rendered="#{currentUserBean.authenticated}">
         <div id="notificationConfig"
              data-context-path="#{request.contextPath}"
