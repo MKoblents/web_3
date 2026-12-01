@@ -723,3 +723,21 @@ input[type="submit"]:disabled {
     padding: 8px 12px;
     cursor: pointer;
 }
+.draft-conflict {
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #d97706;
+    border-radius: 8px;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+.draft-conflict p {
+    margin: 10px 0;
+}
+
+button:disabled,
+input[type="submit"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

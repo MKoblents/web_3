@@ -121,6 +121,29 @@
                 <h:outputText value="ID: #{adminBean.selectedDraftId}"/>
 
                 <h:form id="editorForm">
+                    <h:panelGroup layout="block"
+                                  styleClass="draft-conflict"
+                                  rendered="#{adminBean.draftConflict}">
+
+                        <strong>Конфликт редактирования</strong>
+
+                        <p>
+                            Черновик был изменён или опубликован в другой вкладке.
+                            Ваши изменения не сохранены.
+                        </p>
+
+                        <h:commandButton value="Загрузить актуальную версию"
+                                         action="#{adminBean.reloadDraft}"
+                                         onclick="return confirm('Несохранённые изменения будут потеряны. Продолжить?');">
+
+                            <f:ajax execute="@this"
+                                    render=":adminPanel"
+                                    resetValues="true"
+                                    onevent="handleAdminAjax"/>
+
+                        </h:commandButton>
+
+                    </h:panelGroup>
 
                     <h:panelGrid columns="3"
                                  styleClass="admin-editor">
@@ -166,7 +189,8 @@
                     <div class="admin-actions">
 
                         <h:commandButton value="Сохранить"
-                                         action="#{adminBean.saveDraft}">
+                                         action="#{adminBean.saveDraft}"
+                                         disabled="#{adminBean.draftConflict}">
 
                             <f:ajax execute="@form"
                                     render=":adminPanel"
@@ -176,6 +200,7 @@
 
                         <h:commandButton value="Опубликовать"
                                          action="#{adminBean.publishDraft}"
+                                         disabled="#{adminBean.draftConflict}"
                                          styleClass="publish-button">
 
                             <f:ajax execute="@form"
