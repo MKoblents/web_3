@@ -35,6 +35,10 @@
                 value="Управление областями"
                 rendered="#{currentUserBean.admin}"/>
 
+        <h:link outcome="/users"
+                value="Пользователи"
+                rendered="#{currentUserBean.admin}"/>
+
         <h:link outcome="/login"
                 value="Войти"
                 rendered="#{not currentUserBean.authenticated}"/>

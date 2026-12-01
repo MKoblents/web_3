@@ -21,16 +21,23 @@ public class UserBootstrap {
 
     @PostConstruct
     public void initialize() {
+        String adminUsername = System.getenv("INITIAL_ADMIN_USERNAME");
+        String userUsername = System.getenv("INITIAL_USER_USERNAME");
+        String userPassword = System.getenv("INITIAL_USER_PASSWORD");
+
+        if (adminUsername != null && adminUsername.equals(userUsername)) {
+            throw new IllegalArgumentException("Initial admin and user must have different usernames");
+        }
+
         userService.ensureUser(
-                System.getenv("INITIAL_ADMIN_USERNAME"),
+                adminUsername,
                 System.getenv("INITIAL_ADMIN_PASSWORD"),
                 UserRole.ADMIN
         );
 
-        userService.ensureUser(
-                System.getenv("INITIAL_USER_USERNAME"),
-                System.getenv("INITIAL_USER_PASSWORD"),
-                UserRole.USER
-        );
+        if ((userUsername != null && !userUsername.isBlank())
+                || (userPassword != null && !userPassword.isBlank())) {
+            userService.ensureUser(userUsername, userPassword, UserRole.USER);
+        }
     }
 }

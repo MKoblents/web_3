@@ -1,0 +1,47 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:pt="jakarta.faces.passthrough"
+        template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Регистрация</ui:define>
+
+    <ui:define name="content">
+        <section class="login-section card">
+            <p class="eyebrow">Личный кабинет</p>
+            <h2>Создать аккаунт</h2>
+
+            <h:form id="registrationForm" styleClass="login-form">
+                <h:outputLabel for="username" value="Логин"/>
+                <h:inputText id="username"
+                             value="#{registrationBean.username}"
+                             required="true" requiredMessage="Введите логин."
+                             maxlength="64" pt:autocomplete="username"/>
+                <p class="field-hint">От 3 до 64 букв, цифр или символов «.», «_», «-».</p>
+                <h:message for="username" styleClass="field-error"/>
+
+                <h:outputLabel for="password" value="Пароль"/>
+                <h:inputSecret id="password"
+                               value="#{registrationBean.password}"
+                               required="true" requiredMessage="Введите пароль."
+                               maxlength="128" redisplay="false" pt:autocomplete="new-password"/>
+                <p class="field-hint">От 8 до 128 символов.</p>
+                <h:message for="password" styleClass="field-error"/>
+
+                <h:outputLabel for="confirmation" value="Подтверждение пароля"/>
+                <h:inputSecret id="confirmation"
+                               value="#{registrationBean.confirmation}"
+                               required="true" requiredMessage="Подтвердите пароль."
+                               maxlength="128" redisplay="false" pt:autocomplete="new-password"/>
+                <h:message for="confirmation" styleClass="field-error"/>
+
+                <h:messages globalOnly="true" styleClass="field-error"/>
+                <h:commandButton value="Зарегистрироваться" styleClass="button-primary"
+                                 action="#{registrationBean.register}"/>
+            </h:form>
+
+            <p class="auth-alternate">Уже есть аккаунт? <h:link outcome="/login" value="Войти"/></p>
+        </section>
+    </ui:define>
+</ui:composition>

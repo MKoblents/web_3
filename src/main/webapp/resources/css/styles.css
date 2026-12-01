@@ -342,6 +342,17 @@ label, .field-label {
     margin-top: 0.5rem;
 }
 
+.auth-alternate, .users-list {
+    margin-top: var(--gap);
+}
+
+.promotion-form {
+    display: grid;
+    justify-items: start;
+    gap: 0.45rem;
+    max-width: 26rem;
+}
+
 .workspace, .admin-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

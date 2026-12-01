@@ -3,12 +3,18 @@ package org.example.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.example.dto.UserSummary;
 import org.example.entity.User;
 import org.example.entity.UserRole;
 import org.example.repository.UserRepository;
 
+import java.util.List;
+import java.util.regex.Pattern;
+
 @ApplicationScoped
 public class UserService {
+
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("[\\p{L}\\p{N}._-]{3,64}");
 
     @Inject
     private UserRepository userRepository;
@@ -29,7 +35,7 @@ public class UserService {
         var existing = userRepository.findByUsername(username);
 
         if (existing.isPresent()) {
-            if (existing.get().getRole() != role) {
+            if (role == UserRole.ADMIN && existing.get().getRole() != UserRole.ADMIN) {
                 throw new IllegalStateException("User role conflict");
             }
             return;
@@ -43,5 +49,51 @@ public class UserService {
         User user = new User(username, passwordHash, role);
 
         userRepository.save(user);
+    }
+
+    @Transactional
+    public void register(String username, String password, String confirmation) {
+        if (username == null || username.length() > 64 || !USERNAME_PATTERN.matcher(username).matches()) {
+            throw new IllegalArgumentException("Логин: от 3 до 64 букв, цифр или символов «.», «_», «-».");
+        }
+
+        if (password == null || password.isBlank() || password.length() < 8 || password.length() > 128) {
+            throw new IllegalArgumentException("Пароль должен содержать от 8 до 128 символов и не состоять только из пробелов.");
+        }
+
+        if (!password.equals(confirmation)) {
+            throw new IllegalArgumentException("Пароли не совпадают.");
+        }
+
+        if (!userRepository.insertRegisteredUser(username, passwordService.hash(password))) {
+            throw new IllegalArgumentException("Этот логин уже занят.");
+        }
+    }
+
+    @Transactional
+    public List<UserSummary> getUsers(Long adminId) {
+        requireAdmin(adminId);
+        return userRepository.findAllSummaries();
+    }
+
+    @Transactional
+    public void promoteToAdmin(Long adminId, Long userId) {
+        requireAdmin(adminId);
+
+        if (userId == null) {
+            throw new IllegalArgumentException("Выберите пользователя.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден."));
+        user.promoteToAdmin();
+    }
+
+    private void requireAdmin(Long adminId) {
+        if (adminId == null || userRepository.findById(adminId)
+                .filter(user -> user.getRole() == UserRole.ADMIN)
+                .isEmpty()) {
+            throw new SecurityException("Administrator access required");
+        }
     }
 }

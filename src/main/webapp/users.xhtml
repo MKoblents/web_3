@@ -1,0 +1,54 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Пользователи</ui:define>
+
+    <ui:define name="content">
+        <div class="page-heading">
+            <p class="eyebrow">Администрирование</p>
+            <h2>Пользователи</h2>
+        </div>
+
+        <section class="card">
+            <h3>Выдать права администратора</h3>
+            <h:messages globalOnly="true" infoClass="success-message" errorClass="field-error"/>
+
+            <h:outputText value="Нет пользователей, которых можно повысить."
+                          styleClass="empty-note" rendered="#{empty usersAdminBean.promotableUsers}"/>
+
+            <h:form id="promotionForm" styleClass="promotion-form" rendered="#{not empty usersAdminBean.promotableUsers}">
+                <h:outputLabel for="user" value="Пользователь"/>
+                <h:selectOneMenu id="user" value="#{usersAdminBean.selectedUserId}"
+                                 required="true" requiredMessage="Выберите пользователя.">
+                    <f:converter converterId="jakarta.faces.Long"/>
+                    <f:selectItem itemLabel="Выберите логин" itemValue="#{null}" noSelectionOption="true"/>
+                    <f:selectItems value="#{usersAdminBean.promotableUsers}" var="candidate"
+                                   itemValue="#{candidate.id()}" itemLabel="#{candidate.username()}"/>
+                </h:selectOneMenu>
+                <h:message for="user" styleClass="field-error"/>
+                <h:commandButton value="Сделать администратором" styleClass="button-primary"
+                                 action="#{usersAdminBean.promote}"/>
+            </h:form>
+        </section>
+
+        <section class="card users-list">
+            <h3>Все аккаунты</h3>
+            <div class="table-scroll bounded-table" role="region" aria-label="Список пользователей" tabindex="0">
+                <h:dataTable value="#{usersAdminBean.users}" var="account" styleClass="history-table">
+                    <h:column>
+                        <f:facet name="header">Логин</f:facet>
+                        <h:outputText value="#{account.username()}"/>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Роль</f:facet>
+                        <h:outputText value="#{account.isAdmin() ? 'Администратор' : 'Пользователь'}"/>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

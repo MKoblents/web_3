@@ -65,6 +65,7 @@ public class AuthenticationFilter implements Filter {
                 || path.equals("/")
                 || path.equals("/index.xhtml")
                 || path.equals("/login.xhtml")
+                || path.equals("/register.xhtml")
                 || path.startsWith("/jakarta.faces.resource/");
     }
 
@@ -74,6 +75,7 @@ public class AuthenticationFilter implements Filter {
 
     private boolean isAdminPath(String path) {
         return path.equals("/admin.xhtml")
+                || path.equals("/users.xhtml")
                 || path.equals("/admin")
                 || path.startsWith("/admin/")
                 || path.equals("/api/admin")
