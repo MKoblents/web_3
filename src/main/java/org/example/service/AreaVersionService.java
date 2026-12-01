@@ -10,6 +10,7 @@ import org.example.entity.AreaVersion;
 import org.example.entity.User;
 import org.example.entity.UserRole;
 import org.example.event.AreaPublishedEvent;
+import org.example.exception.DraftConflictException;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.UserRepository;
 
@@ -166,5 +167,10 @@ public class AreaVersionService {
         }
 
         return toDto(area);
+    }
+    private void validateLockVersion(AreaVersion draft, long expectedLockVersion) {
+        if (draft.getLockVersion() != expectedLockVersion) {
+            throw new DraftConflictException();
+        }
     }
 }

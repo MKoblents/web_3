@@ -72,4 +72,8 @@ public class AreaVersionRepository {
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .getSingleResult();
     }
+
+    public void flush() {
+        entityManager.flush();
+    }
 }
