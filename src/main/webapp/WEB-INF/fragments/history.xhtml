@@ -2,27 +2,134 @@
         xmlns="http://www.w3.org/1999/xhtml"
         xmlns:h="jakarta.faces.html"
         xmlns:f="jakarta.faces.core"
-        xmlns:ui="jakarta.faces.facelets">
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:pt="jakarta.faces.passthrough">
 
     <h:panelGroup id="historyPanel" layout="block">
+
+        <h2>История проверок</h2>
+
+        <h:form id="historyFilterForm">
+
+            <div class="history-filters">
+
+                <div class="history-filter-field">
+
+                    <h:outputLabel for="areaVersion"
+                                   value="Версия области"/>
+
+                    <h:selectOneMenu id="areaVersion"
+                                     value="#{historyBean.areaVersionId}">
+
+                        <f:converter converterId="jakarta.faces.Long"/>
+
+                        <f:selectItem itemLabel="Все версии"
+                                      itemValue="#{null}"/>
+
+                        <f:selectItems value="#{historyBean.areaVersions}"
+                                       var="area"
+                                       itemValue="#{area.id()}"
+                                       itemLabel="Версия №#{area.versionNumber()}"/>
+
+                    </h:selectOneMenu>
+
+                </div>
+
+                <div class="history-filter-field">
+
+                    <h:outputLabel for="hitFilter"
+                                   value="Результат"/>
+
+                    <h:selectOneMenu id="hitFilter"
+                                     value="#{historyBean.hitFilter}">
+
+                        <f:selectItem itemLabel="Все результаты"
+                                      itemValue="ALL"/>
+
+                        <f:selectItem itemLabel="Попадание"
+                                      itemValue="HIT"/>
+
+                        <f:selectItem itemLabel="Промах"
+                                      itemValue="MISS"/>
+
+                    </h:selectOneMenu>
+
+                </div>
+
+                <div class="history-filter-field">
+
+                    <h:outputLabel for="from"
+                                   value="Начало периода (UTC)"/>
+
+                    <h:inputText id="from"
+                                 value="#{historyBean.from}"
+                                 pt:type="datetime-local"/>
+
+                </div>
+
+                <div class="history-filter-field">
+
+                    <h:outputLabel for="to"
+                                   value="Конец периода (UTC)"/>
+
+                    <h:inputText id="to"
+                                 value="#{historyBean.to}"
+                                 pt:type="datetime-local"/>
+
+                </div>
+
+            </div>
+
+            <div class="history-filter-actions">
+
+                <h:commandButton value="Применить"
+                                 action="#{historyBean.applyFilters}"
+                                 onclick="if (ajaxBusy) return false;">
+
+                    <f:ajax execute="@form"
+                            render=":historyPanel"
+                            onevent="handleHistoryAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
+
+                <h:commandButton value="Сбросить"
+                                 action="#{historyBean.resetFilters}"
+                                 onclick="if (ajaxBusy) return false;">
+
+                    <f:ajax execute="@this"
+                            render=":historyPanel"
+                            resetValues="true"
+                            onevent="handleHistoryAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
+
+            </div>
+
+            <h:messages globalOnly="false"
+                        errorClass="field-error"/>
+
+        </h:form>
 
         <h:form id="historyForm">
 
             <div class="history-toolbar">
 
-                <h:outputText value="Всего результатов: #{historyBean.size}"/>
+                <h:outputText value="Найдено: #{historyBean.size}"/>
 
-                <h:panelGroup>
+                <div class="history-page-size">
 
-                    <h:outputLabel for="pageSize" value="Записей на странице: "/>
+                    <h:outputLabel for="pageSize"
+                                   value="На странице:"/>
 
                     <h:selectOneMenu id="pageSize"
                                      value="#{historyBean.pageSize}">
 
-                        <f:selectItem itemValue="5" itemLabel="5"/>
-                        <f:selectItem itemValue="10" itemLabel="10"/>
-                        <f:selectItem itemValue="20" itemLabel="20"/>
-                        <f:selectItem itemValue="50" itemLabel="50"/>
+                        <f:selectItem itemLabel="5" itemValue="5"/>
+                        <f:selectItem itemLabel="10" itemValue="10"/>
+                        <f:selectItem itemLabel="20" itemValue="20"/>
+                        <f:selectItem itemLabel="50" itemValue="50"/>
 
                         <f:ajax execute="@this"
                                 listener="#{historyBean.changePageSize()}"
@@ -32,63 +139,193 @@
 
                     </h:selectOneMenu>
 
-                </h:panelGroup>
+                </div>
 
             </div>
 
-            <h:outputText value="История пока пуста"
+            <h:outputText value="Результаты не найдены"
+                          styleClass="history-empty"
                           rendered="#{historyBean.historyEmpty}"/>
 
             <h:dataTable id="historyTable"
                          value="#{historyBean.results}"
                          var="point"
-                         rendered="#{not historyBean.historyEmpty}"
                          styleClass="history-table"
-                         rowClasses="history-row-even,history-row-odd">
+                         rendered="#{not historyBean.historyEmpty}">
 
                 <h:column>
-                    <f:facet name="header">X</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="X#{historyBean.sortIndicator('X')}"
+                                action="#{historyBean.sortBy('X')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.x()}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">Y</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="Y#{historyBean.sortIndicator('Y')}"
+                                action="#{historyBean.sortBy('Y')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.y()}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">R</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="R#{historyBean.sortIndicator('R')}"
+                                action="#{historyBean.sortBy('R')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.r()}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">Результат</f:facet>
 
-                    <h:outputText value="#{point.hit() ? 'Попадание' : 'Промах'}"
-                                  styleClass="#{point.hit() ? 'hit-result' : 'miss-result'}"/>
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="Результат#{historyBean.sortIndicator('HIT')}"
+                                action="#{historyBean.sortBy('HIT')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
+                    <h:outputText
+                            value="#{point.hit() ? 'Попадание' : 'Промах'}"
+                            styleClass="#{point.hit() ? 'hit' : 'miss'}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">Версия области</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="Версия#{historyBean.sortIndicator('AREA_VERSION')}"
+                                action="#{historyBean.sortBy('AREA_VERSION')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.areaVersionNumber()}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">Время проверки</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="Время проверки#{historyBean.sortIndicator('CHECKED_AT')}"
+                                action="#{historyBean.sortBy('CHECKED_AT')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.checkedAt()}"/>
+
                 </h:column>
 
                 <h:column>
-                    <f:facet name="header">Время работы, нс</f:facet>
+
+                    <f:facet name="header">
+
+                        <h:commandLink
+                                value="Время выполнения, нс#{historyBean.sortIndicator('EXECUTION_TIME')}"
+                                action="#{historyBean.sortBy('EXECUTION_TIME')}"
+                                styleClass="history-sort-link"
+                                onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render=":historyPanel"
+                                    onevent="handleHistoryAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandLink>
+
+                    </f:facet>
+
                     <h:outputText value="#{point.executionTimeNs()}"/>
+
                 </h:column>
+
                 <h:column>
 
-                    <f:facet name="header">Область</f:facet>
+                    <f:facet name="header">
+                        Область
+                    </f:facet>
 
-                    <h:commandButton value="Просмотр"
-                                     action="#{checkBean.viewHistoricalResult(point.id())}"
-                                     onclick="if (ajaxBusy) return false;">
+                    <h:commandButton
+                            value="Просмотр"
+                            action="#{checkBean.viewHistoricalResult(point.id())}"
+                            onclick="if (ajaxBusy) return false;">
 
                         <f:ajax execute="@this"
                                 render=":checkForm"
@@ -101,28 +338,13 @@
 
             </h:dataTable>
 
-            <h:panelGroup layout="block"
-                          styleClass="history-pagination"
-                          rendered="#{not historyBean.historyEmpty}">
+            <div class="history-pagination">
 
-                <h:commandButton value="Назад"
-                                 action="#{historyBean.previousPage}"
-                                 disabled="#{not historyBean.hasPrevious}"
-                                 onclick="if (ajaxBusy) return false;">
-
-                    <f:ajax execute="@this"
-                            render=":historyPanel"
-                            onevent="handleHistoryAjax"
-                            onerror="handleAjaxError"/>
-
-                </h:commandButton>
-
-                <h:outputText value="Страница #{historyBean.currentPage} из #{historyBean.totalPages}"/>
-
-                <h:commandButton value="Далее"
-                                 action="#{historyBean.nextPage}"
-                                 disabled="#{not historyBean.hasNext}"
-                                 onclick="if (ajaxBusy) return false;">
+                <h:commandButton
+                        value="Назад"
+                        action="#{historyBean.previousPage}"
+                        disabled="#{not historyBean.hasPrevious}"
+                        onclick="if (ajaxBusy) return false;">
 
                     <f:ajax execute="@this"
                             render=":historyPanel"
@@ -131,20 +353,36 @@
 
                 </h:commandButton>
 
-            </h:panelGroup>
+                <h:outputText
+                        value="Страница #{historyBean.currentPage} из #{historyBean.totalPages}"/>
+
+                <h:commandButton
+                        value="Вперёд"
+                        action="#{historyBean.nextPage}"
+                        disabled="#{not historyBean.hasNext}"
+                        onclick="if (ajaxBusy) return false;">
+
+                    <f:ajax execute="@this"
+                            render=":historyPanel"
+                            onevent="handleHistoryAjax"
+                            onerror="handleAjaxError"/>
+
+                </h:commandButton>
+
+            </div>
 
         </h:form>
 
-        <div id="historyData" style="display: none;">
+        <div id="historyData" hidden="hidden">
 
             <ui:repeat value="#{historyBean.results}" var="point">
 
-                <span class="history-point"
-                      data-x="#{point.x()}"
+                <span data-x="#{point.x()}"
                       data-y="#{point.y()}"
                       data-r="#{point.r()}"
                       data-hit="#{point.hit()}"
-                      data-area-id="#{point.areaVersionId()}"/>
+                      data-area-id="#{point.areaVersionId()}">
+                </span>
 
             </ui:repeat>
 
