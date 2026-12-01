@@ -1,6 +1,7 @@
 package org.example.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Validator;
@@ -10,6 +11,7 @@ import org.example.dto.ValidationError;
 import org.example.entity.AreaVersion;
 import org.example.entity.CheckResult;
 import org.example.entity.User;
+import org.example.event.HistoryUpdatedEvent;
 import org.example.logic.AreaChecker;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.CheckResultRepository;
@@ -27,6 +29,9 @@ public class AreaCheckService {
 
     @Inject
     private Validator validator;
+
+    @Inject
+    private Event<HistoryUpdatedEvent> historyUpdatedEvent;
 
     @Inject
     private AreaChecker areaChecker;
@@ -90,7 +95,7 @@ public class AreaCheckService {
                     areaVersion.getVersionNumber()
             ));
         }
-
+        historyUpdatedEvent.fire(new HistoryUpdatedEvent(userId));
         return responses;
     }
 

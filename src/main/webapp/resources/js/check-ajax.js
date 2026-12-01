@@ -1,4 +1,8 @@
 let ajaxBusy = false;
+let historyRefreshPending = false;
+let areaRefreshPending = false;
+let notificationAjaxBusy = false;
+let notificationRefreshTimer = null;
 
 function setCheckLoading(loading) {
     const indicator = document.getElementById("ajaxLoading");
@@ -106,4 +110,96 @@ function handleHistoryAjax(data) {
             setCheckLoading(false);
         }
     }
+}
+document.addEventListener("app:notification", event => {
+    const message = event.detail;
+
+    switch (message.type) {
+        case "HISTORY_UPDATED":
+            historyRefreshPending = true;
+            break;
+
+        case "AREA_UPDATED":
+            areaRefreshPending = true;
+            break;
+
+        case "RESYNC_REQUIRED":
+            historyRefreshPending = true;
+            areaRefreshPending = true;
+            break;
+
+        default:
+            return;
+    }
+
+    processPendingNotifications();
+});
+function processPendingNotifications() {
+    if (!areaRefreshPending && !historyRefreshPending) {
+        return;
+    }
+
+    if (ajaxBusy || notificationAjaxBusy) {
+        scheduleNotificationRefresh();
+        return;
+    }
+
+    if (areaRefreshPending) {
+        const button = document.getElementById("notificationForm:refreshArea");
+
+        if (button) {
+            areaRefreshPending = false;
+            notificationAjaxBusy = true;
+            button.click();
+            return;
+        }
+    }
+
+    if (historyRefreshPending) {
+        const button = document.getElementById("notificationForm:refreshHistory");
+
+        if (button) {
+            historyRefreshPending = false;
+            notificationAjaxBusy = true;
+            button.click();
+        }
+    }
+}
+function scheduleNotificationRefresh() {
+    if (notificationRefreshTimer !== null) {
+        return;
+    }
+
+    notificationRefreshTimer = setTimeout(() => {
+        notificationRefreshTimer = null;
+        processPendingNotifications();
+    }, 100);
+}
+function handleNotificationAjax(data) {
+    if (data.status === "begin") {
+        ajaxBusy = true;
+    }
+
+    if (data.status === "success") {
+        try {
+            drawArea();
+            drawHistoryPoints();
+            drawCheckedPoint();
+        } finally {
+            ajaxBusy = false;
+            notificationAjaxBusy = false;
+
+            processPendingNotifications();
+        }
+    }
+}
+function handleNotificationAjaxError(data) {
+    ajaxBusy = false;
+    notificationAjaxBusy = false;
+
+    console.error("Notification AJAX error:", data);
+
+    setAjaxError("Не удалось автоматически обновить данные");
+
+    processPendingNotifications();
 }

@@ -34,16 +34,22 @@ public class SessionService {
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
+        return getCurrentUser(request.getSession(false));
+    }
 
+    public Optional<AuthenticatedUser> getCurrentUser(HttpSession session) {
         if (session == null) {
             return Optional.empty();
         }
 
-        Object attribute = session.getAttribute(USER_ATTRIBUTE);
+        try {
+            Object attribute = session.getAttribute(USER_ATTRIBUTE);
 
-        if (attribute instanceof AuthenticatedUser user) {
-            return Optional.of(user);
+            if (attribute instanceof AuthenticatedUser user) {
+                return Optional.of(user);
+            }
+        } catch (IllegalStateException e) {
+            return Optional.empty();
         }
 
         return Optional.empty();

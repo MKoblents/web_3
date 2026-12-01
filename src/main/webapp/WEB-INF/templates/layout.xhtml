@@ -58,6 +58,14 @@
     </main>
 
     <ui:insert name="scripts"/>
+    <h:panelGroup rendered="#{currentUserBean.authenticated}">
+        <div id="notificationConfig"
+             data-context-path="#{request.contextPath}"
+             hidden="hidden"></div>
+
+        <h:outputScript library="js"
+                        name="notifications.js"/>
+    </h:panelGroup>
 
 </h:body>
 
