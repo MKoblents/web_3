@@ -182,6 +182,7 @@
                     <h:commandButton id="submit"
                                      value="Проверить"
                                      action="#{checkBean.check}"
+                                     rendered="#{not checkBean.historyMode}"
                                      onclick="if (ajaxBusy || !validateCheckForm()) return false;">
 
                         <f:ajax execute="@form"
