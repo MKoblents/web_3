@@ -22,4 +22,12 @@ public class NotificationObserver {
     public void onAreaPublished(@Observes(during = TransactionPhase.AFTER_SUCCESS) AreaPublishedEvent event) {
         notificationService.notifyAll(new NotificationMessage(NotificationType.AREA_UPDATED));
     }
+    public void onDraftUpdated(
+            @Observes(during = TransactionPhase.AFTER_SUCCESS)
+            DraftUpdatedEvent event) {
+
+        notificationService.notifyAdmins(
+                new NotificationMessage(NotificationType.DRAFT_UPDATED)
+        );
+    }
 }

@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.AreaVersionDto;
+import org.example.exception.DraftConflictException;
 import org.example.service.AreaVersionService;
 import org.example.service.SessionService;
 
@@ -20,7 +21,7 @@ import java.util.Objects;
 public class AdminBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
+    private boolean draftConflict;
     @Inject
     private AreaVersionService areaVersionService;
 
@@ -83,31 +84,36 @@ public class AdminBean implements Serializable {
     }
 
     public void saveDraft() {
+        if (draftConflict) {
+            addError("Сначала загрузите актуальную версию черновика");
+            return;
+        }
+
         if (!validateForm()) {
             return;
         }
 
         try {
-            AreaVersionDto draft = areaVersionService.updateDraft(
-                    getUserId(),
-                    selectedDraftId,
-                    dx,
-                    dy,
-                    angle
-            );
+            AreaVersionDto saved = areaVersionService.updateDraft(getUserId(), selectedDraftId, dx, dy, angle, lockVersion);
 
-            loadDraft(draft);
+            loadDraft(saved);
             refresh();
 
             addSuccess("Черновик сохранён");
+        } catch (DraftConflictException e) {
+            handleDraftConflict();
         } catch (IllegalArgumentException | IllegalStateException e) {
             addError(e.getMessage());
         }
     }
 
+    public boolean isDraftConflict() {
+        return draftConflict;
+    }
+
     public void publishDraft() {
-        if (selectedDraftId == null) {
-            addError("Выберите черновик");
+        if (draftConflict) {
+            addError("Сначала загрузите актуальную версию черновика");
             return;
         }
 
@@ -121,15 +127,14 @@ public class AdminBean implements Serializable {
         }
 
         try {
-            AreaVersionDto published = areaVersionService.publish(
-                    getUserId(),
-                    selectedDraftId
-            );
+            AreaVersionDto published = areaVersionService.publish(getUserId(), selectedDraftId, lockVersion);
 
             clearSelection();
             refresh();
 
             addSuccess("Опубликована версия №" + published.versionNumber());
+        } catch (DraftConflictException e) {
+            handleDraftConflict();
         } catch (IllegalArgumentException | IllegalStateException e) {
             addError(e.getMessage());
         }
@@ -142,9 +147,34 @@ public class AdminBean implements Serializable {
         dx = null;
         dy = null;
         angle = null;
+
         savedDx = null;
         savedDy = null;
         savedAngle = null;
+
+        draftConflict = false;
+    }
+    public void refreshFromNotification() {
+        refresh();
+
+        if (selectedDraftId == null) {
+            return;
+        }
+
+        AreaVersionDto latest = drafts.stream()
+                .filter(draft -> draft.id().equals(selectedDraftId))
+                .findFirst()
+                .orElse(null);
+
+        if (latest == null || latest.lockVersion() != lockVersion) {
+            draftConflict = true;
+        }
+    }
+
+    private void handleDraftConflict() {
+        draftConflict = true;
+        refresh();
+        addError("Черновик был изменён или опубликован в другой вкладке. Ваши изменения не сохранены.");
     }
 
     private void loadDraft(AreaVersionDto draft) {
@@ -158,6 +188,29 @@ public class AdminBean implements Serializable {
         savedDx = dx;
         savedDy = dy;
         savedAngle = angle;
+
+        draftConflict = false;
+    }
+
+    public void reloadDraft() {
+        if (selectedDraftId == null) {
+            return;
+        }
+        refresh();
+        AreaVersionDto latest = drafts.stream()
+                .filter(draft -> draft.id().equals(selectedDraftId))
+                .findFirst()
+                .orElse(null);
+
+        if (latest == null) {
+            clearSelection();
+            addError("Черновик больше недоступен для редактирования");
+            return;
+        }
+
+        loadDraft(latest);
+
+        addSuccess("Актуальная версия черновика загружена");
     }
 
     public boolean isDirty() {

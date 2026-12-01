@@ -3,6 +3,7 @@ package org.example.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import org.example.dto.AreaVersionDto;
 import org.example.entity.AreaStatus;
@@ -10,6 +11,8 @@ import org.example.entity.AreaVersion;
 import org.example.entity.User;
 import org.example.entity.UserRole;
 import org.example.event.AreaPublishedEvent;
+import org.example.event.DraftUpdatedEvent;
+import org.example.exception.DraftConflictException;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.UserRepository;
 
@@ -26,6 +29,8 @@ public class AreaVersionService {
 
     @Inject
     private Event<AreaPublishedEvent> areaPublishedEvent;
+    @Inject
+    private Event<DraftUpdatedEvent> draftUpdatedEvent;
 
     @Transactional
     public AreaVersionDto createDraft(Long userId) {
@@ -41,6 +46,9 @@ public class AreaVersionService {
         );
 
         areaVersionRepository.save(draft);
+        areaVersionRepository.flush();
+
+        draftUpdatedEvent.fire(new DraftUpdatedEvent(draft.getId()));
 
         return toDto(draft);
     }
@@ -51,35 +59,56 @@ public class AreaVersionService {
             Long draftId,
             double dx,
             double dy,
-            double angle
+            double angle,
+            long expectedLockVersion
     ) {
         requireAdmin(userId);
         validateTransform(dx, dy, angle);
 
-        AreaVersion draft = requireDraft(draftId);
+        try {
+            AreaVersion draft = requireDraft(draftId);
 
-        draft.updateTransform(dx, dy, angle);
+            validateLockVersion(draft, expectedLockVersion);
 
-        return toDto(draft);
+            draft.updateTransform(dx, dy, angle);
+
+            areaVersionRepository.flush();
+            draft.updateTransform(dx, dy, angle);
+
+            areaVersionRepository.flush();
+
+            draftUpdatedEvent.fire(new DraftUpdatedEvent(draft.getId()));
+
+            return toDto(draft);
+        } catch (OptimisticLockException e) {
+            throw new DraftConflictException(e);
+        }
     }
 
     @Transactional
-    public AreaVersionDto publish(Long userId, Long draftId) {
+    public AreaVersionDto publish(Long userId, Long draftId, long expectedLockVersion) {
         requireAdmin(userId);
 
-        areaVersionRepository.lockPublication();
+        try {
+            areaVersionRepository.lockPublication();
 
-        AreaVersion draft = requireDraft(draftId);
+            AreaVersion draft = requireDraft(draftId);
 
-        AreaVersion latest = areaVersionRepository.findLatestPublished()
+            AreaVersion latest = areaVersionRepository.findLatestPublished()
                 .orElseThrow(() -> new IllegalStateException("No published area"));
 
-        long nextVersion = Math.addExact(latest.getVersionNumber(), 1L);
+            long nextVersion = Math.addExact(latest.getVersionNumber(), 1L);
 
-        draft.publish(nextVersion);
-        areaPublishedEvent.fire(new AreaPublishedEvent(draft.getId()));
+            draft.publish(nextVersion);
 
-        return toDto(draft);
+            areaVersionRepository.flush();
+
+            areaPublishedEvent.fire(new AreaPublishedEvent(draft.getId()));
+
+            return toDto(draft);
+        } catch (OptimisticLockException e) {
+            throw new DraftConflictException(e);
+        }
     }
 
     @Transactional
@@ -109,14 +138,14 @@ public class AreaVersionService {
     }
 
     private AreaVersion requireDraft(Long draftId) {
-        AreaVersion area = areaVersionRepository.findById(draftId)
+        AreaVersion draft = areaVersionRepository.findById(draftId)
                 .orElseThrow(() -> new IllegalArgumentException("Area not found"));
 
-        if (area.getStatus() != AreaStatus.DRAFT) {
-            throw new IllegalStateException("Area is already published");
+        if (draft.getStatus() != AreaStatus.DRAFT) {
+            throw new DraftConflictException();
         }
 
-        return area;
+        return draft;
     }
 
     private void requireAdmin(Long userId) {
@@ -166,5 +195,10 @@ public class AreaVersionService {
         }
 
         return toDto(area);
+    }
+    private void validateLockVersion(AreaVersion draft, long expectedLockVersion) {
+        if (draft.getLockVersion() != expectedLockVersion) {
+            throw new DraftConflictException();
+        }
     }
 }
