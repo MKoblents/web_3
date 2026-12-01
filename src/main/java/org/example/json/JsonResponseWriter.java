@@ -16,12 +16,15 @@ public final class JsonResponseWriter {
             int status,
             JsonValue body
     ) throws IOException {
+        writeSerialized(response, status, body.toString());
+    }
 
+    public static void writeSerialized(HttpServletResponse response, int status, String body) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
-        response.getWriter().write(body.toString());
+        response.getWriter().write(body);
     }
 
     public static void writeError(
