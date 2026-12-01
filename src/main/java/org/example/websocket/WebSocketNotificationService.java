@@ -98,8 +98,19 @@ public class WebSocketNotificationService {
             if (session.isOpen()) {
                 session.close(new CloseReason(code, reason));
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             LOGGER.log(Level.WARNING, "Failed to close WebSocket", e);
+        }
+    }
+    public void disconnectHttpSession(String httpSessionId) {
+        List<Session> sessions = sessionRegistry.getHttpSessionConnections(httpSessionId);
+
+        for (Session session : sessions) {
+            closeSession(
+                    session,
+                    CloseReason.CloseCodes.VIOLATED_POLICY,
+                    "HTTP session expired"
+            );
         }
     }
 }

@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 public class NotificationEndpoint {
 
     public static final String USER_KEY = "authenticatedUser";
+    public static final String HTTP_SESSION_ID_KEY = "httpSessionId";
 
     @Inject
     private SessionService sessionService;
@@ -46,7 +47,7 @@ public class NotificationEndpoint {
 
         session.getUserProperties().put(USER_KEY, user.get());
         session.getUserProperties().put(WebSocketConfigurator.HTTP_SESSION_KEY, httpSession);
-
+        session.getUserProperties().put(HTTP_SESSION_ID_KEY, httpSession.getId());
         sessionRegistry.register(session);
 
         LOGGER.log(Level.INFO, "WebSocket connected: userId={0}, active connections={1}",

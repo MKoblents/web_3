@@ -63,4 +63,11 @@ public class WebSocketSessionRegistry {
 
         return null;
     }
+    public List<Session> getHttpSessionConnections(String httpSessionId) {
+        return sessions.values().stream()
+                .filter(Session::isOpen)
+                .filter(session -> httpSessionId.equals(
+                        session.getUserProperties().get(NotificationEndpoint.HTTP_SESSION_ID_KEY)))
+                .toList();
+    }
 }
