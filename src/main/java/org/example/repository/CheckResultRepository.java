@@ -58,24 +58,16 @@ public class CheckResultRepository {
                 .setParameter("userId", userId)
                 .getSingleResult();
     }
-    public List<CheckResult> findFiltered(
-            Long userId,
-            HistoryFilter filter,
-            int offset,
-            int limit
-    ) {
+    public List<CheckResult> findFiltered(Long userId, HistoryFilter filter, int offset, int limit) {
         String jpql = "SELECT c FROM CheckResult c " +
-                "JOIN FETCH c.areaVersion a " +
+                "JOIN FETCH c.areaVersion " +
                 buildWhereClause(filter) +
                 " ORDER BY " +
                 filter.sortField().getExpression() + " " +
                 filter.sortDirection().name() +
                 ", c.id DESC";
 
-        TypedQuery<CheckResult> query = entityManager.createQuery(
-                jpql,
-                CheckResult.class
-        );
+        TypedQuery<CheckResult> query = entityManager.createQuery(jpql, CheckResult.class);
 
         bindFilterParameters(query, userId, filter);
 
@@ -87,13 +79,9 @@ public class CheckResultRepository {
 
     public long countFiltered(Long userId, HistoryFilter filter) {
         String jpql = "SELECT COUNT(c) FROM CheckResult c " +
-                "JOIN c.areaVersion a " +
                 buildWhereClause(filter);
 
-        TypedQuery<Long> query = entityManager.createQuery(
-                jpql,
-                Long.class
-        );
+        TypedQuery<Long> query = entityManager.createQuery(jpql, Long.class);
 
         bindFilterParameters(query, userId, filter);
 
@@ -106,7 +94,7 @@ public class CheckResultRepository {
         conditions.add("c.user.id = :userId");
 
         if (filter.areaVersionId() != null) {
-            conditions.add("a.id = :areaVersionId");
+            conditions.add("c.areaVersion.id = :areaVersionId");
         }
 
         if (filter.hit() != null) {
@@ -123,7 +111,6 @@ public class CheckResultRepository {
 
         return "WHERE " + String.join(" AND ", conditions);
     }
-
     private void bindFilterParameters(
             TypedQuery<?> query,
             Long userId,

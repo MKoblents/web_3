@@ -3,6 +3,7 @@ package org.example.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.example.dto.HistoryFilter;
 import org.example.dto.HistoryItem;
 import org.example.dto.HistoryPage;
 import org.example.entity.CheckResult;
@@ -13,38 +14,116 @@ import java.util.List;
 @ApplicationScoped
 public class HistoryService {
 
-    private static final int MAX_PAGE_SIZE = 100;
+    private static final int MAX_PAGE_SIZE = 50;
 
     @Inject
     private CheckResultRepository checkResultRepository;
 
     @Transactional
     public HistoryPage getHistory(Long userId, int page, int pageSize) {
+        return getHistory(
+                userId,
+                page,
+                pageSize,
+                HistoryFilter.defaults()
+        );
+    }
+
+    @Transactional
+    public HistoryPage getHistory(
+            Long userId,
+            int page,
+            int pageSize,
+            HistoryFilter filter
+    ) {
+        validateParameters(userId, page, pageSize, filter);
+
+        long totalItems = checkResultRepository.countFiltered(
+                userId,
+                filter
+        );
+
+        long totalPages = totalItems == 0
+                ? 0
+                : (totalItems - 1) / pageSize + 1;
+
+        int actualPage = totalPages == 0
+                ? 0
+                : (int) Math.min(page, totalPages - 1);
+
+        int offset = Math.multiplyExact(actualPage, pageSize);
+
+        List<HistoryItem> items = checkResultRepository.findFiltered(
+                        userId,
+                        filter,
+                        offset,
+                        pageSize
+                )
+                .stream()
+                .map(this::toHistoryItem)
+                .toList();
+
+        return new HistoryPage(
+                items,
+                totalItems,
+                actualPage,
+                pageSize
+        );
+    }
+
+    @Transactional
+    public HistoryItem getHistoryItem(Long userId, Long resultId) {
+        if (userId == null) {
+            throw new SecurityException("Authentication required");
+        }
+
+        if (resultId == null) {
+            throw new IllegalArgumentException("Result ID is required");
+        }
+
+        CheckResult result = checkResultRepository
+                .findByIdAndUserId(resultId, userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Результат проверки не найден"
+                ));
+
+        return toHistoryItem(result);
+    }
+
+    private void validateParameters(
+            Long userId,
+            int page,
+            int pageSize,
+            HistoryFilter filter
+    ) {
         if (userId == null) {
             throw new SecurityException("Authentication required");
         }
 
         if (page < 0) {
-            throw new IllegalArgumentException("Invalid page number");
+            throw new IllegalArgumentException(
+                    "Page must not be negative"
+            );
         }
 
         if (pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-            throw new IllegalArgumentException("Invalid page size");
+            throw new IllegalArgumentException(
+                    "Invalid page size"
+            );
         }
 
-        long totalItems = checkResultRepository.countByUserId(userId);
-        long lastPage = totalItems == 0 ? 0 : (totalItems - 1) / pageSize;
+        if (filter == null) {
+            throw new IllegalArgumentException(
+                    "History filter is required"
+            );
+        }
 
-        int actualPage = (int) Math.min(page, lastPage);
-        int offset = Math.multiplyExact(actualPage, pageSize);
-
-        List<HistoryItem> items = checkResultRepository
-                .findByUserId(userId, offset, pageSize)
-                .stream()
-                .map(this::toHistoryItem)
-                .toList();
-
-        return new HistoryPage(items, totalItems, actualPage, pageSize);
+        if (filter.areaVersionId() != null &&
+                filter.areaVersionId() <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid area version ID"
+            );
+        }
     }
 
     private HistoryItem toHistoryItem(CheckResult result) {
@@ -59,20 +138,5 @@ public class HistoryService {
                 result.getCheckedAt(),
                 result.getExecutionTimeNs()
         );
-    }
-    @Transactional
-    public HistoryItem getHistoryItem(Long userId, Long resultId) {
-        if (userId == null) {
-            throw new SecurityException("Authentication required");
-        }
-
-        if (resultId == null) {
-            throw new IllegalArgumentException("Result ID is required");
-        }
-
-        CheckResult result = checkResultRepository.findByIdAndUserId(resultId, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Result not found"));
-
-        return toHistoryItem(result);
     }
 }

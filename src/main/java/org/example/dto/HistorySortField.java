@@ -6,7 +6,7 @@ public enum HistorySortField {
     Y("c.y"),
     R("c.r"),
     HIT("c.hit"),
-    AREA_VERSION("a.versionNumber"),
+    AREA_VERSION("c.areaVersion.versionNumber"),
     CHECKED_AT("c.checkedAt"),
     EXECUTION_TIME("c.executionTimeNs");
 
