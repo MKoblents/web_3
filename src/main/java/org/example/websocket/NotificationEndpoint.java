@@ -23,6 +23,9 @@ public class NotificationEndpoint {
     @Inject
     private SessionService sessionService;
 
+    @Inject
+    private WebSocketSessionRegistry sessionRegistry;
+
     private static final Logger LOGGER = Logger.getLogger(NotificationEndpoint.class.getName());
 
     @OnOpen
@@ -44,7 +47,10 @@ public class NotificationEndpoint {
         session.getUserProperties().put(USER_KEY, user.get());
         session.getUserProperties().put(WebSocketConfigurator.HTTP_SESSION_KEY, httpSession);
 
-        LOGGER.log(Level.INFO, "WebSocket connected: userId={0}", user.get().id());
+        sessionRegistry.register(session);
+
+        LOGGER.log(Level.INFO, "WebSocket connected: userId={0}, active connections={1}",
+                new Object[]{user.get().id(), sessionRegistry.getConnectionCount()});
     }
 
     private void closeUnauthorized(Session session) throws IOException {
@@ -56,11 +62,16 @@ public class NotificationEndpoint {
 
     @OnClose
     public void onClose(Session session, CloseReason reason) {
-        LOGGER.log(Level.FINE, "WebSocket closed: {0}", session.getId());
+        sessionRegistry.unregister(session);
+
+        LOGGER.log(Level.INFO, "WebSocket closed: sessionId={0}, active connections={1}",
+                new Object[]{session.getId(), sessionRegistry.getConnectionCount()});
     }
 
     @OnError
     public void onError(Session session, Throwable error) {
+        sessionRegistry.unregister(session);
+
         LOGGER.log(Level.WARNING, "WebSocket error", error);
 
         if (session != null && session.isOpen()) {
