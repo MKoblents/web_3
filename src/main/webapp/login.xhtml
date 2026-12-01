@@ -10,9 +10,11 @@
 
     <ui:define name="content">
 
-        <section class="login-section">
+        <section class="login-section card">
 
+            <p class="eyebrow">Личный кабинет</p>
             <h2>Вход в систему</h2>
+            <p class="muted">Войдите, чтобы проверять точки и просматривать свою историю.</p>
 
             <h:form id="loginForm" styleClass="login-form">
 
@@ -40,6 +42,7 @@
                             styleClass="field-error"/>
 
                 <h:commandButton value="Войти"
+                                 styleClass="button-primary"
                                  action="#{loginBean.login}"/>
 
             </h:form>

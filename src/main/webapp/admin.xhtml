@@ -3,6 +3,7 @@
         xmlns:h="jakarta.faces.html"
         xmlns:f="jakarta.faces.core"
         xmlns:ui="jakarta.faces.facelets"
+        xmlns:pt="jakarta.faces.passthrough"
         template="/WEB-INF/templates/layout.xhtml">
 
     <ui:define name="title">
@@ -11,16 +12,19 @@
 
     <ui:define name="content">
 
-        <h2>Управление областями</h2>
+        <div class="page-heading">
+            <p class="eyebrow">Администрирование</p>
+            <h2>Управление областями</h2>
+        </div>
 
-        <h:panelGroup id="adminPanel" layout="block">
+        <h:panelGroup id="adminPanel" layout="block" styleClass="admin-grid">
 
             <h:messages id="adminMessages"
                         globalOnly="true"
                         infoClass="success-message"
                         errorClass="field-error"/>
 
-            <h:panelGroup id="currentAreaPanel" layout="block" styleClass="admin-section">
+            <h:panelGroup id="currentAreaPanel" layout="block" styleClass="admin-section card">
 
                 <h3>Актуальная область</h3>
 
@@ -46,31 +50,35 @@
 
             </h:panelGroup>
 
-            <h:panelGroup id="draftsPanel" layout="block" styleClass="admin-section">
-
-                <h3>Черновики</h3>
+            <h:panelGroup id="draftsPanel" layout="block" styleClass="admin-section card">
 
                 <h:form id="draftsForm">
+                    <div class="drafts-header">
+                        <h3>Черновики</h3>
 
-                    <h:commandButton value="Создать черновик"
-                                     action="#{adminBean.createDraft}"
-                                     onclick="if (adminAjaxBusy) return false;">
+                        <h:commandButton value="Создать черновик"
+                                         styleClass="button-primary"
+                                         action="#{adminBean.createDraft}"
+                                         onclick="if (adminAjaxBusy) return false;">
 
-                        <f:ajax execute="@this"
-                                render=":adminPanel"
-                                resetValues="true"
-                                onevent="handleAdminAjax"
-                                onerror="handleAdminAjaxError"/>
+                            <f:ajax execute="@this"
+                                    render=":adminPanel"
+                                    resetValues="true"
+                                    onevent="handleAdminAjax"
+                                    onerror="handleAdminAjaxError"/>
 
-                    </h:commandButton>
+                        </h:commandButton>
+                    </div>
 
-                    <h:outputText value="Нет черновиков"
+                    <h:outputText value="Нет черновиков" styleClass="empty-note"
                                   rendered="#{empty adminBean.drafts}"/>
 
+                    <h:panelGroup layout="block" styleClass="table-scroll bounded-table drafts-scroll"
+                                  rendered="#{not empty adminBean.drafts}"
+                                  pt:role="region" pt:aria-label="Таблица черновиков" pt:tabindex="0">
                     <h:dataTable value="#{adminBean.drafts}"
                                  var="draft"
-                                 styleClass="history-table"
-                                 rendered="#{not empty adminBean.drafts}">
+                                 styleClass="history-table">
 
                         <h:column>
                             <f:facet name="header">ID</f:facet>
@@ -110,6 +118,7 @@
                         </h:column>
 
                     </h:dataTable>
+                    </h:panelGroup>
 
                 </h:form>
 
@@ -117,14 +126,14 @@
 
             <h:panelGroup id="editorPanel"
                           layout="block"
-                          styleClass="admin-section"
+                          styleClass="admin-section card draft-workspace"
                           rendered="#{adminBean.draftSelected}">
 
                 <h3>Редактирование черновика</h3>
 
-                <h:outputText value="ID: #{adminBean.selectedDraftId}"/>
-
                 <h:form id="editorForm">
+                    <h:outputText value="ID: #{adminBean.selectedDraftId}"/>
+
                     <h:panelGroup id="conflictPanel" layout="block">
                         <h:panelGroup layout="block"
                                       styleClass="draft-conflict"
@@ -139,7 +148,7 @@
 
                             <h:commandButton value="Загрузить актуальную версию"
                                              action="#{adminBean.reloadDraft}"
-                                             onclick="if (adminAjaxBusy || !confirm('Несохранённые изменения будут потеряны. Продолжить?')) return false;">
+                                             onclick="if (adminAjaxBusy) return false;">
 
                                 <f:ajax execute="@this"
                                         render=":adminPanel"
@@ -163,7 +172,7 @@
                                      required="true"
                                      requiredMessage="Введите смещение X"
                                      converterMessage="Введите число"
-                                     oninput="updateAreaPreview()"/>
+                                     pt:oninput="updateAreaPreview()"/>
 
                         <h:message for="dx"
                                    styleClass="field-error"/>
@@ -175,7 +184,7 @@
                                      required="true"
                                      requiredMessage="Введите смещение Y"
                                      converterMessage="Введите число"
-                                     oninput="updateAreaPreview()"/>
+                                     pt:oninput="updateAreaPreview()"/>
 
                         <h:message for="dy"
                                    styleClass="field-error"/>
@@ -187,7 +196,7 @@
                                      required="true"
                                      requiredMessage="Введите угол"
                                      converterMessage="Введите число"
-                                     oninput="updateAreaPreview()"/>
+                                     pt:oninput="updateAreaPreview()"/>
 
                         <h:message for="angle"
                                    styleClass="field-error"/>
@@ -211,7 +220,7 @@
                         <h:commandButton value="Опубликовать"
                                          action="#{adminBean.publishDraft}"
                                          disabled="#{adminBean.draftConflict}"
-                                         styleClass="publish-button"
+                                         styleClass="button-primary"
                                          onclick="if (adminAjaxBusy) return false;">
 
                             <f:ajax execute="@form"
@@ -241,34 +250,36 @@
                     </p>
 
                 </h:form>
-                <h3>Предпросмотр области</h3>
 
-                <div class="preview-controls">
+                <section class="draft-preview">
+                    <h4>Предпросмотр области</h4>
 
-                    <label for="previewRadius">Радиус R: </label>
+                    <div class="preview-controls">
+                        <label for="previewRadius">Радиус R:</label>
 
-                    <select id="previewRadius"
-                            onchange="updateAreaPreview()">
+                        <select id="previewRadius"
+                                onchange="updateAreaPreview()">
 
-                        <option value="1">1</option>
-                        <option value="1.5">1.5</option>
-                        <option value="2" selected="selected">2</option>
-                        <option value="2.5">2.5</option>
-                        <option value="3">3</option>
+                            <option value="1">1</option>
+                            <option value="1.5">1.5</option>
+                            <option value="2" selected="selected">2</option>
+                            <option value="2.5">2.5</option>
+                            <option value="3">3</option>
 
-                    </select>
+                        </select>
+                    </div>
 
-                </div>
-
-                <ui:include src="/WEB-INF/fragments/area-preview.xhtml"/>
-
+                    <ui:include src="/WEB-INF/fragments/area-preview.xhtml"/>
+                </section>
 
             </h:panelGroup>
 
-            <h:panelGroup id="publishedAreasPanel" layout="block" styleClass="admin-section">
+            <h:panelGroup id="publishedAreasPanel" layout="block" styleClass="admin-section card">
 
                 <h3>Опубликованные версии</h3>
 
+                <div class="table-scroll bounded-table" role="region"
+                     aria-label="Таблица опубликованных версий" tabindex="0">
                 <h:dataTable value="#{adminBean.publishedAreas}"
                              var="area"
                              styleClass="history-table">
@@ -313,6 +324,7 @@
                     </h:column>
 
                 </h:dataTable>
+                </div>
 
             </h:panelGroup>
 

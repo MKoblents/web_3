@@ -2,6 +2,7 @@ package org.example.dto;
 
 import org.example.entity.UserRole;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public record AuthenticatedUser(
@@ -10,6 +11,7 @@ public record AuthenticatedUser(
         UserRole role
 ) implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     public boolean isAdmin() {
