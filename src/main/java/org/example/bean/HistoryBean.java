@@ -17,6 +17,7 @@ import org.example.service.AreaVersionService;
 import org.example.service.HistoryService;
 import org.example.service.SessionService;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -28,6 +29,7 @@ import java.util.List;
 @ViewScoped
 public class HistoryBean implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     @Inject

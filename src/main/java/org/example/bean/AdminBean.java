@@ -12,6 +12,7 @@ import org.example.exception.DraftConflictException;
 import org.example.service.AreaVersionService;
 import org.example.service.SessionService;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
@@ -20,6 +21,7 @@ import java.util.Objects;
 @ViewScoped
 public class AdminBean implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
     private boolean draftConflict;
     @Inject

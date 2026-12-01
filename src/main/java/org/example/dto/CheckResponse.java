@@ -1,5 +1,6 @@
 package org.example.dto;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public record CheckResponse(
@@ -11,5 +12,6 @@ public record CheckResponse(
         Long areaVersionNumber
 ) implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 }
