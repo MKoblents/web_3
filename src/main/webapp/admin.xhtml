@@ -20,7 +20,7 @@
                         infoClass="success-message"
                         errorClass="field-error"/>
 
-            <section class="admin-section">
+            <h:panelGroup id="currentAreaPanel" layout="block" styleClass="admin-section">
 
                 <h3>Актуальная область</h3>
 
@@ -44,21 +44,23 @@
 
                 </h:panelGrid>
 
-            </section>
+            </h:panelGroup>
 
-            <section class="admin-section">
+            <h:panelGroup id="draftsPanel" layout="block" styleClass="admin-section">
 
                 <h3>Черновики</h3>
 
                 <h:form id="draftsForm">
 
                     <h:commandButton value="Создать черновик"
-                                     action="#{adminBean.createDraft}">
+                                     action="#{adminBean.createDraft}"
+                                     onclick="if (adminAjaxBusy) return false;">
 
                         <f:ajax execute="@this"
                                 render=":adminPanel"
                                 resetValues="true"
-                                onevent="handleAdminAjax"/>
+                                onevent="handleAdminAjax"
+                                onerror="handleAdminAjaxError"/>
 
                     </h:commandButton>
 
@@ -94,12 +96,14 @@
                             <f:facet name="header">Действие</f:facet>
 
                             <h:commandButton value="Выбрать"
-                                             action="#{adminBean.selectDraft(draft.id())}">
+                                             action="#{adminBean.selectDraft(draft.id())}"
+                                             onclick="if (adminAjaxBusy) return false;">
 
                                 <f:ajax execute="@this"
                                         render=":adminPanel"
                                         resetValues="true"
-                                        onevent="handleAdminAjax"/>
+                                        onevent="handleAdminAjax"
+                                        onerror="handleAdminAjaxError"/>
 
                             </h:commandButton>
 
@@ -109,7 +113,7 @@
 
                 </h:form>
 
-            </section>
+            </h:panelGroup>
 
             <h:panelGroup id="editorPanel"
                           layout="block"
@@ -121,27 +125,31 @@
                 <h:outputText value="ID: #{adminBean.selectedDraftId}"/>
 
                 <h:form id="editorForm">
-                    <h:panelGroup layout="block"
-                                  styleClass="draft-conflict"
-                                  rendered="#{adminBean.draftConflict}">
+                    <h:panelGroup id="conflictPanel" layout="block">
+                        <h:panelGroup layout="block"
+                                      styleClass="draft-conflict"
+                                      rendered="#{adminBean.draftConflict}">
 
-                        <strong>Конфликт редактирования</strong>
+                            <strong>Конфликт редактирования</strong>
 
-                        <p>
-                            Черновик был изменён или опубликован в другой вкладке.
-                            Ваши изменения не сохранены.
-                        </p>
+                            <p>
+                                Черновик был изменён или опубликован в другой вкладке.
+                                Ваши изменения не сохранены.
+                            </p>
 
-                        <h:commandButton value="Загрузить актуальную версию"
-                                         action="#{adminBean.reloadDraft}"
-                                         onclick="return confirm('Несохранённые изменения будут потеряны. Продолжить?');">
+                            <h:commandButton value="Загрузить актуальную версию"
+                                             action="#{adminBean.reloadDraft}"
+                                             onclick="if (adminAjaxBusy || !confirm('Несохранённые изменения будут потеряны. Продолжить?')) return false;">
 
-                            <f:ajax execute="@this"
-                                    render=":adminPanel"
-                                    resetValues="true"
-                                    onevent="handleAdminAjax"/>
+                                <f:ajax execute="@this"
+                                        render=":adminPanel"
+                                        resetValues="true"
+                                        onevent="handleAdminAjax"
+                                        onerror="handleAdminAjaxError"/>
 
-                        </h:commandButton>
+                            </h:commandButton>
+
+                        </h:panelGroup>
 
                     </h:panelGroup>
 
@@ -186,40 +194,46 @@
 
                     </h:panelGrid>
 
-                    <div class="admin-actions">
+                    <h:panelGroup id="editorActions" layout="block" styleClass="admin-actions">
 
                         <h:commandButton value="Сохранить"
                                          action="#{adminBean.saveDraft}"
-                                         disabled="#{adminBean.draftConflict}">
+                                         disabled="#{adminBean.draftConflict}"
+                                         onclick="if (adminAjaxBusy) return false;">
 
                             <f:ajax execute="@form"
                                     render=":adminPanel"
-                                    onevent="handleAdminAjax"/>
+                                    onevent="handleAdminAjax"
+                                    onerror="handleAdminAjaxError"/>
 
                         </h:commandButton>
 
                         <h:commandButton value="Опубликовать"
                                          action="#{adminBean.publishDraft}"
                                          disabled="#{adminBean.draftConflict}"
-                                         styleClass="publish-button">
+                                         styleClass="publish-button"
+                                         onclick="if (adminAjaxBusy) return false;">
 
                             <f:ajax execute="@form"
                                     render=":adminPanel"
-                                    onevent="handleAdminAjax"/>
+                                    onevent="handleAdminAjax"
+                                    onerror="handleAdminAjaxError"/>
 
                         </h:commandButton>
 
                         <h:commandButton value="Отмена"
-                                         action="#{adminBean.clearSelection}">
+                                         action="#{adminBean.clearSelection}"
+                                         onclick="if (adminAjaxBusy) return false;">
 
                             <f:ajax execute="@this"
                                     render=":adminPanel"
                                     resetValues="true"
-                                    onevent="handleAdminAjax"/>
+                                    onevent="handleAdminAjax"
+                                    onerror="handleAdminAjaxError"/>
 
                         </h:commandButton>
 
-                    </div>
+                    </h:panelGroup>
 
                     <p class="admin-hint">
                         Перед публикацией необходимо сохранить изменения.
@@ -251,7 +265,7 @@
 
             </h:panelGroup>
 
-            <section class="admin-section">
+            <h:panelGroup id="publishedAreasPanel" layout="block" styleClass="admin-section">
 
                 <h3>Опубликованные версии</h3>
 
@@ -300,7 +314,24 @@
 
                 </h:dataTable>
 
-            </section>
+            </h:panelGroup>
+
+
+            <h:form id="adminNotificationForm" style="display: none;">
+                <h:commandButton id="refresh" action="#{adminBean.refreshFromNotification}">
+                    <f:ajax execute="@this"
+                            render=":currentAreaPanel :draftsPanel :publishedAreasPanel"
+                            onevent="handleAdminNotificationAjax"
+                            onerror="handleAdminAjaxError"/>
+                </h:commandButton>
+
+                <h:commandButton id="refreshEditor" action="#{adminBean.refreshFromNotification}">
+                    <f:ajax execute="@this"
+                            render=":currentAreaPanel :draftsPanel :publishedAreasPanel :editorForm:conflictPanel :editorForm:editorActions"
+                            onevent="handleAdminNotificationAjax"
+                            onerror="handleAdminAjaxError"/>
+                </h:commandButton>
+            </h:form>
 
         </h:panelGroup>
 
@@ -309,6 +340,10 @@
 
         <h:outputScript library="js"
                         name="area-preview.js"
+                        target="body"/>
+
+        <h:outputScript library="js"
+                        name="admin-ajax.js"
                         target="body"/>
 
     </ui:define>

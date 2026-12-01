@@ -11,6 +11,7 @@ import org.example.entity.AreaVersion;
 import org.example.entity.User;
 import org.example.entity.UserRole;
 import org.example.event.AreaPublishedEvent;
+import org.example.event.DraftUpdatedEvent;
 import org.example.exception.DraftConflictException;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.UserRepository;
@@ -28,6 +29,8 @@ public class AreaVersionService {
 
     @Inject
     private Event<AreaPublishedEvent> areaPublishedEvent;
+    @Inject
+    private Event<DraftUpdatedEvent> draftUpdatedEvent;
 
     @Transactional
     public AreaVersionDto createDraft(Long userId) {
@@ -43,6 +46,9 @@ public class AreaVersionService {
         );
 
         areaVersionRepository.save(draft);
+        areaVersionRepository.flush();
+
+        draftUpdatedEvent.fire(new DraftUpdatedEvent(draft.getId()));
 
         return toDto(draft);
     }
@@ -67,6 +73,11 @@ public class AreaVersionService {
             draft.updateTransform(dx, dy, angle);
 
             areaVersionRepository.flush();
+            draft.updateTransform(dx, dy, angle);
+
+            areaVersionRepository.flush();
+
+            draftUpdatedEvent.fire(new DraftUpdatedEvent(draft.getId()));
 
             return toDto(draft);
         } catch (OptimisticLockException e) {

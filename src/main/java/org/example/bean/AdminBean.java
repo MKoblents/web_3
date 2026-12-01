@@ -154,6 +154,22 @@ public class AdminBean implements Serializable {
 
         draftConflict = false;
     }
+    public void refreshFromNotification() {
+        refresh();
+
+        if (selectedDraftId == null) {
+            return;
+        }
+
+        AreaVersionDto latest = drafts.stream()
+                .filter(draft -> draft.id().equals(selectedDraftId))
+                .findFirst()
+                .orElse(null);
+
+        if (latest == null || latest.lockVersion() != lockVersion) {
+            draftConflict = true;
+        }
+    }
 
     private void handleDraftConflict() {
         draftConflict = true;

@@ -172,10 +172,5 @@ function initializeAreaPreview() {
     updateAreaPreview();
 }
 
-function handleAdminAjax(data) {
-    if (data.status === "success") {
-        initializeAreaPreview();
-    }
-}
 
 document.addEventListener("DOMContentLoaded", initializeAreaPreview);
