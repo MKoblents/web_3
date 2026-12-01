@@ -18,6 +18,7 @@ import org.example.validation.CoordinateRules;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 
 @Named
 @ViewScoped
@@ -196,5 +197,13 @@ public class CheckBean implements Serializable {
         }
 
         return result.hit() ? "Попадание" : "Промах";
+    }
+    public void refreshArea() {
+        AreaVersionDto latestArea = areaVersionService.getCurrentArea();
+
+        if (!Objects.equals(currentArea.id(), latestArea.id())) {
+            currentArea = latestArea;
+            result = null;
+        }
     }
 }

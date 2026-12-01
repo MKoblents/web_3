@@ -10,6 +10,23 @@
     </ui:define>
 
     <ui:define name="content">
+        <h:form id="notificationForm" style="display: none;">
+            <h:commandButton id="refreshHistory"
+                             action="#{historyBean.refresh}">
+                <f:ajax execute="@this"
+                        render=":historyPanel"
+                        onevent="handleNotificationAjax"
+                        onerror="handleNotificationAjaxError"/>
+            </h:commandButton>
+
+            <h:commandButton id="refreshArea"
+                             action="#{checkBean.refreshArea}">
+                <f:ajax execute="@this"
+                        render=":checkForm:areaStatePanel"
+                        onevent="handleNotificationAjax"
+                        onerror="handleNotificationAjaxError"/>
+            </h:commandButton>
+        </h:form>
 
         <h2>Проверка попадания точки</h2>
 
@@ -39,158 +56,160 @@
             </div>
 
             <h:form id="checkForm">
-                <div id="currentAreaData"
-                     data-id="#{checkBean.displayedArea.id()}"
-                     data-version="#{checkBean.displayedArea.versionNumber()}"
-                     data-dx="#{checkBean.displayedArea.dx()}"
-                     data-dy="#{checkBean.displayedArea.dy()}"
-                     data-angle="#{checkBean.displayedArea.angle()}"
-                     data-r="#{checkBean.displayedRadius}"
-                     data-history-mode="#{checkBean.historyMode}"
-                     style="display: none;"/>
+                <h:panelGroup id="areaStatePanel" layout="block">
+                    <div id="currentAreaData"
+                         data-id="#{checkBean.displayedArea.id()}"
+                         data-version="#{checkBean.displayedArea.versionNumber()}"
+                         data-dx="#{checkBean.displayedArea.dx()}"
+                         data-dy="#{checkBean.displayedArea.dy()}"
+                         data-angle="#{checkBean.displayedArea.angle()}"
+                         data-r="#{checkBean.displayedRadius}"
+                         data-history-mode="#{checkBean.historyMode}"
+                         style="display: none;"/>
 
-                <p class="current-area-info">
-                    Версия области:
-                    <h:outputText value="#{checkBean.displayedArea.versionNumber()}"/>
+                    <p class="current-area-info">
+                        Версия области:
+                        <h:outputText value="#{checkBean.displayedArea.versionNumber()}"/>
 
-                </p>
-                <h:panelGroup layout="block"
-                              styleClass="history-mode-notice"
-                              rendered="#{checkBean.historyMode}">
-
-                    <strong>Просмотр исторического результата</strong>
-
-                    <p>
-                        X: #{checkBean.historicalResult.x()},
-                        Y: #{checkBean.historicalResult.y()},
-                        R: #{checkBean.historicalResult.r()}
                     </p>
+                    <h:panelGroup layout="block"
+                                  styleClass="history-mode-notice"
+                                  rendered="#{checkBean.historyMode}">
 
-                    <p>
-                        Результат:
-                        #{checkBean.historicalResult.hit() ? 'Попадание' : 'Промах'}
-                    </p>
+                        <strong>Просмотр исторического результата</strong>
 
-                    <h:commandButton value="Вернуться к актуальной области"
-                                     action="#{checkBean.exitHistoryMode}"
-                                     onclick="if (ajaxBusy) return false;">
+                        <p>
+                            X: #{checkBean.historicalResult.x()},
+                            Y: #{checkBean.historicalResult.y()},
+                            R: #{checkBean.historicalResult.r()}
+                        </p>
 
-                        <f:ajax execute="@this"
-                                render="@form"
-                                onevent="handleHistoryViewAjax"
+                        <p>
+                            Результат:
+                            #{checkBean.historicalResult.hit() ? 'Попадание' : 'Промах'}
+                        </p>
+
+                        <h:commandButton value="Вернуться к актуальной области"
+                                         action="#{checkBean.exitHistoryMode}"
+                                         onclick="if (ajaxBusy) return false;">
+
+                            <f:ajax execute="@this"
+                                    render="@form"
+                                    onevent="handleHistoryViewAjax"
+                                    onerror="handleAjaxError"/>
+
+                        </h:commandButton>
+
+                    </h:panelGroup>
+                    <h:panelGroup id="pointInputPanel"
+                                  layout="block"
+                                  rendered="#{not checkBean.historyMode}">
+                        <h:panelGrid columns="3">
+
+                            <h:outputLabel for="x" value="X:"/>
+
+                            <h:inputText id="x"
+                                         value="#{checkBean.x}"
+                                         required="true"
+                                         requiredMessage="Введите X"
+                                         converterMessage="X должен быть числом">
+
+                                <f:attribute name="coordinateType" value="X"/>
+                                <f:validator validatorId="coordinateValidator"/>
+
+                            </h:inputText>
+
+                            <h:panelGroup layout="block">
+                                <span id="xClientError" class="field-error"></span>
+                                <h:message for="x" styleClass="field-error"/>
+                            </h:panelGroup>
+
+                            <h:outputText value="Y:"/>
+
+                            <components:ySelector id="y"
+                                                  value="#{checkBean.y}"
+                                                  options="#{coordinateOptionsBean.YValues}"
+                                                  required="true"
+                                                  requiredMessage="Выберите Y"/>
+
+                            <h:panelGroup/>
+
+                            <h:outputText value="R:"/>
+
+                            <h:panelGroup id="radiusSelector" layout="block">
+
+                                <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
+
+                                    <h:commandButton value="#{radius}"
+                                                     action="#{checkBean.selectRadius(radius)}"
+                                                     styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
+
+                                        <f:ajax execute="@this"
+                                                render=":checkForm:radiusSelector"
+                                                onevent="handleRadiusAjax"
+                                                onerror="handleAjaxError"/>
+
+                                    </h:commandButton>
+
+                                </ui:repeat>
+
+                            </h:panelGroup>
+
+                            <h:panelGroup/>
+
+                        </h:panelGrid>
+
+                        <p>
+                            Допустимый X:
+                            <h:outputText value="#{coordinateOptionsBean.minX}"/>
+                            —
+                            <h:outputText value="#{coordinateOptionsBean.maxX}"/>
+                        </p>
+
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{checkBean.historyMode}">
+
+                        <div id="historicalResultData"
+                             data-x="#{checkBean.historicalResult.x()}"
+                             data-y="#{checkBean.historicalResult.y()}"
+                             data-r="#{checkBean.historicalResult.r()}"
+                             data-hit="#{checkBean.historicalResult.hit()}"
+                             data-area-id="#{checkBean.historicalResult.areaVersionId()}"
+                             style="display: none;"/>
+
+                    </h:panelGroup>
+
+                    <h:commandButton id="submit"
+                                     value="Проверить"
+                                     action="#{checkBean.check}"
+                                     onclick="if (ajaxBusy || !validateCheckForm()) return false;">
+
+                        <f:ajax execute="@form"
+                                render="@form :historyPanel"
+                                onevent="handleCheckAjax"
                                 onerror="handleAjaxError"/>
 
                     </h:commandButton>
 
+                    <h:messages id="messages"
+                                globalOnly="true"
+                                styleClass="field-error"/>
+
+                    <h:panelGroup id="result" layout="block">
+
+                        <h:outputText value="#{checkBean.resultText}"
+                                      rendered="#{not checkBean.historyMode and checkBean.hasResult and not facesContext.validationFailed}"/>
+
+                        <div id="graphResult"
+                             data-available="#{checkBean.hasResult and not facesContext.validationFailed}"
+                             data-x="#{checkBean.hasResult ? checkBean.result.x() : ''}"
+                             data-y="#{checkBean.hasResult ? checkBean.result.y() : ''}"
+                             data-r="#{checkBean.hasResult ? checkBean.result.r() : ''}"
+                             data-hit="#{checkBean.hasResult ? checkBean.result.hit() : false}"
+                             hidden="hidden"
+                             data-area-id="#{checkBean.hasResult ? checkBean.result.areaVersionId() : ''}">
+                        </div>
                 </h:panelGroup>
-                <h:panelGroup id="pointInputPanel"
-                              layout="block"
-                              rendered="#{not checkBean.historyMode}">
-                    <h:panelGrid columns="3">
-
-                        <h:outputLabel for="x" value="X:"/>
-
-                        <h:inputText id="x"
-                                     value="#{checkBean.x}"
-                                     required="true"
-                                     requiredMessage="Введите X"
-                                     converterMessage="X должен быть числом">
-
-                            <f:attribute name="coordinateType" value="X"/>
-                            <f:validator validatorId="coordinateValidator"/>
-
-                        </h:inputText>
-
-                        <h:panelGroup layout="block">
-                            <span id="xClientError" class="field-error"></span>
-                            <h:message for="x" styleClass="field-error"/>
-                        </h:panelGroup>
-
-                        <h:outputText value="Y:"/>
-
-                        <components:ySelector id="y"
-                                              value="#{checkBean.y}"
-                                              options="#{coordinateOptionsBean.YValues}"
-                                              required="true"
-                                              requiredMessage="Выберите Y"/>
-
-                        <h:panelGroup/>
-
-                        <h:outputText value="R:"/>
-
-                        <h:panelGroup id="radiusSelector" layout="block">
-
-                            <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
-
-                                <h:commandButton value="#{radius}"
-                                                 action="#{checkBean.selectRadius(radius)}"
-                                                 styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
-
-                                    <f:ajax execute="@this"
-                                            render=":checkForm:radiusSelector"
-                                            onevent="handleRadiusAjax"
-                                            onerror="handleAjaxError"/>
-
-                                </h:commandButton>
-
-                            </ui:repeat>
-
-                        </h:panelGroup>
-
-                        <h:panelGroup/>
-
-                    </h:panelGrid>
-
-                    <p>
-                        Допустимый X:
-                        <h:outputText value="#{coordinateOptionsBean.minX}"/>
-                        —
-                        <h:outputText value="#{coordinateOptionsBean.maxX}"/>
-                    </p>
-
-                </h:panelGroup>
-                <h:panelGroup rendered="#{checkBean.historyMode}">
-
-                    <div id="historicalResultData"
-                         data-x="#{checkBean.historicalResult.x()}"
-                         data-y="#{checkBean.historicalResult.y()}"
-                         data-r="#{checkBean.historicalResult.r()}"
-                         data-hit="#{checkBean.historicalResult.hit()}"
-                         data-area-id="#{checkBean.historicalResult.areaVersionId()}"
-                         style="display: none;"/>
-
-                </h:panelGroup>
-
-                <h:commandButton id="submit"
-                                 value="Проверить"
-                                 action="#{checkBean.check}"
-                                 onclick="if (ajaxBusy || !validateCheckForm()) return false;">
-
-                    <f:ajax execute="@form"
-                            render="@form :historyPanel"
-                            onevent="handleCheckAjax"
-                            onerror="handleAjaxError"/>
-
-                </h:commandButton>
-
-                <h:messages id="messages"
-                            globalOnly="true"
-                            styleClass="field-error"/>
-
-                <h:panelGroup id="result" layout="block">
-
-                    <h:outputText value="#{checkBean.resultText}"
-                                  rendered="#{not checkBean.historyMode and checkBean.hasResult and not facesContext.validationFailed}"/>
-
-                    <div id="graphResult"
-                         data-available="#{checkBean.hasResult and not facesContext.validationFailed}"
-                         data-x="#{checkBean.hasResult ? checkBean.result.x() : ''}"
-                         data-y="#{checkBean.hasResult ? checkBean.result.y() : ''}"
-                         data-r="#{checkBean.hasResult ? checkBean.result.r() : ''}"
-                         data-hit="#{checkBean.hasResult ? checkBean.result.hit() : false}"
-                         hidden="hidden"
-                         data-area-id="#{checkBean.hasResult ? checkBean.result.areaVersionId() : ''}">
-                    </div>
 
                 </h:panelGroup>
 
