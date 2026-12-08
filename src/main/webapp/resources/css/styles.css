@@ -400,6 +400,33 @@ input.button-danger[type="submit"]:hover:enabled {
     margin-top: 0.35rem;
 }
 
+.batch-upload {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.batch-upload h4 {
+    margin: 0;
+}
+
+.batch-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.batch-upload-status {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.batch-upload-status:empty {
+    display: none;
+}
+
 .radius-options, .y-options {
     display: flex;
     flex-wrap: wrap;

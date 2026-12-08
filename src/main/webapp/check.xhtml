@@ -219,6 +219,21 @@
 
             </h:form>
 
+            <section id="batchUpload" class="batch-upload"
+                     data-endpoint="#{request.contextPath}/api/check"
+                     aria-labelledby="batchUploadHeading">
+                <h4 id="batchUploadHeading">Пакетная проверка</h4>
+                <p id="batchUploadHint" class="field-hint">
+                    Выберите JSON-файл с точками (до 500). Точки будут проверены по последней опубликованной области.
+                </p>
+                <div class="batch-upload-actions">
+                    <input id="batchFile" type="file" accept=".json" hidden="hidden"/>
+                    <button id="chooseBatchFile" type="button" aria-describedby="batchUploadHint">Выбрать JSON-файл</button>
+                    <button id="retryBatchUpload" type="button" hidden="hidden">Повторить отправку</button>
+                </div>
+                <p id="batchUploadStatus" class="batch-upload-status" role="status"></p>
+            </section>
+
         </section>
 
         <section id="area" class="card">
@@ -259,6 +274,8 @@
         <h:outputScript library="js"
                         name="area-graph.js"
                         target="body"/>
+
+        <h:outputScript library="js" name="batch-upload.js" target="body"/>
 
     </ui:define>
 
