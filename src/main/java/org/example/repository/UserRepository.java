@@ -2,7 +2,10 @@ package org.example.repository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+import org.example.dto.AuthenticatedUser;
 import org.example.dto.UserSummary;
 import org.example.entity.User;
 
@@ -23,10 +26,18 @@ public class UserRepository {
         return Optional.ofNullable(entityManager.find(User.class, id));
     }
 
-    public boolean existsById(Long id) {
-        return entityManager.createQuery("SELECT COUNT(u) FROM User u WHERE u.id = :id", Long.class)
+    public Optional<User> findByIdForUpdate(Long id) {
+        return Optional.ofNullable(entityManager.find(User.class, id, LockModeType.PESSIMISTIC_WRITE));
+    }
+
+    public Optional<AuthenticatedUser> findPrincipal(Long id) {
+        return entityManager.createQuery("""
+                SELECT NEW org.example.dto.AuthenticatedUser(u.id, u.username, u.role)
+                FROM User u WHERE u.id = :id
+                """, AuthenticatedUser.class)
                 .setParameter("id", id)
-                .getSingleResult() > 0;
+                .getResultList().stream()
+                .findFirst();
     }
 
     public Optional<User> findByUsername(String username) {
@@ -40,6 +51,7 @@ public class UserRepository {
                 .findFirst();
     }
 
+    @Transactional
     public boolean insertRegisteredUser(String username, String passwordHash) {
         return entityManager.createNativeQuery("""
                 INSERT INTO users (username, password_hash, role)

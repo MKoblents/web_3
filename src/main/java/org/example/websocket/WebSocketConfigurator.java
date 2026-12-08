@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.websocket.HandshakeResponse;
 import jakarta.websocket.server.HandshakeRequest;
 import jakarta.websocket.server.ServerEndpointConfig;
+import org.example.config.ApplicationOrigin;
 
 public class WebSocketConfigurator extends ServerEndpointConfig.Configurator {
 
@@ -19,8 +20,6 @@ public class WebSocketConfigurator extends ServerEndpointConfig.Configurator {
     }
     @Override
     public boolean checkOrigin(String originHeaderValue) {
-        String allowedOrigin = System.getenv("APP_ORIGIN");
-
-        return allowedOrigin != null && allowedOrigin.equals(originHeaderValue);
+        return ApplicationOrigin.matches(originHeaderValue);
     }
 }

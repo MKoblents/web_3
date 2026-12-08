@@ -48,6 +48,8 @@ public class NotificationEndpoint {
         session.getUserProperties().put(USER_KEY, user.get());
         session.getUserProperties().put(WebSocketConfigurator.HTTP_SESSION_KEY, httpSession);
         session.getUserProperties().put(HTTP_SESSION_ID_KEY, httpSession.getId());
+        session.getUserProperties().put(NotificationOutbox.SESSION_KEY, new NotificationOutbox());
+        session.getAsyncRemote().setSendTimeout(5000);
         sessionRegistry.register(session);
 
         LOGGER.log(Level.INFO, "WebSocket connected: userId={0}, active connections={1}",

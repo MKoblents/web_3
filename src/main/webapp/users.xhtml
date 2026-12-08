@@ -36,11 +36,11 @@
                                     <f:param name="managedUserId" value="#{account.id()}"/>
                                 </h:commandButton>
                                 <h:commandButton value="Удалить" styleClass="button-danger"
-                                                 action="#{usersAdminBean.delete}" rendered="#{usersAdminBean.canDelete(account)}"
+                                                 action="#{usersAdminBean.delete}" rendered="#{not account.isAdmin()}"
                                                  onclick="if (!confirm('Удалить аккаунт и всю его историю? Это действие нельзя отменить.')) return false;">
                                     <f:param name="managedUserId" value="#{account.id()}"/>
                                 </h:commandButton>
-                                <h:outputText value="—" rendered="#{account.isAdmin() and not usersAdminBean.canDelete(account)}"/>
+                                <h:outputText value="—" rendered="#{account.isAdmin()}"/>
                             </div>
                         </h:column>
                     </h:dataTable>

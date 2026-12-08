@@ -3,7 +3,6 @@ package org.example.service;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import org.example.dto.AuthenticatedUser;
 import org.example.entity.User;
 import org.example.repository.UserRepository;
@@ -27,13 +26,12 @@ public class AuthService {
         dummyHash = passwordService.hash(UUID.randomUUID().toString());
     }
 
-    @Transactional
     public Optional<AuthenticatedUser> authenticate(String username, String password) {
         if (username == null || username.isBlank() || username.length() > 64) {
             return Optional.empty();
         }
 
-        if (password == null || password.isEmpty()) {
+        if (password == null || password.isEmpty() || password.length() > PasswordService.MAX_PASSWORD_LENGTH) {
             return Optional.empty();
         }
 

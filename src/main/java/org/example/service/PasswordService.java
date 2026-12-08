@@ -13,6 +13,8 @@ import java.util.Base64;
 @ApplicationScoped
 public class PasswordService {
 
+    public static final int MAX_PASSWORD_LENGTH = 128;
+
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int ITERATIONS = 600_000;
     private static final int SALT_LENGTH = 16;

@@ -18,8 +18,8 @@ public class SessionService {
     @Inject
     private UserRepository userRepository;
 
-    public static final String USER_ATTRIBUTE = "authenticatedUser";
-    private static final String VERIFIED_USER_ID = SessionService.class.getName() + ".verifiedUserId";
+    private static final String USER_ATTRIBUTE = "authenticatedUserId";
+    private static final String VERIFIED_USER = SessionService.class.getName() + ".verifiedUser";
     private static final int SESSION_TIMEOUT = 30 * 60;
 
     public void login(HttpServletRequest request, AuthenticatedUser user) {
@@ -27,7 +27,8 @@ public class SessionService {
 
         request.changeSessionId();
 
-        session.setAttribute(USER_ATTRIBUTE, user);
+        session.setAttribute(USER_ATTRIBUTE, user.id());
+        request.setAttribute(VERIFIED_USER, user);
         session.setMaxInactiveInterval(SESSION_TIMEOUT);
         csrfService.generateToken(session);
     }
@@ -39,38 +40,42 @@ public class SessionService {
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
-        return readSessionUser(request.getSession(false)).filter(user -> {
-            if (user.id().equals(request.getAttribute(VERIFIED_USER_ID))) {
-                return true;
-            }
-            if (!userRepository.existsById(user.id())) {
-                return false;
-            }
-            request.setAttribute(VERIFIED_USER_ID, user.id());
-            return true;
-        });
+        Long id = getSessionUserId(request.getSession(false));
+        if (id == null) {
+            return Optional.empty();
+        }
+        if (request.getAttribute(VERIFIED_USER) instanceof AuthenticatedUser user && id.equals(user.id())) {
+            return Optional.of(user);
+        }
+        Optional<AuthenticatedUser> user = userRepository.findPrincipal(id);
+        user.ifPresent(principal -> request.setAttribute(VERIFIED_USER, principal));
+        return user;
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpSession session) {
-        return readSessionUser(session).filter(user -> userRepository.existsById(user.id()));
+        return findCurrentUser(getSessionUserId(session));
     }
 
-    private Optional<AuthenticatedUser> readSessionUser(HttpSession session) {
+    public Optional<AuthenticatedUser> findCurrentUser(Long id) {
+        return id == null ? Optional.empty() : userRepository.findPrincipal(id);
+    }
+
+    public Long getSessionUserId(HttpSession session) {
         if (session == null) {
-            return Optional.empty();
+            return null;
         }
 
         try {
             Object attribute = session.getAttribute(USER_ATTRIBUTE);
 
-            if (attribute instanceof AuthenticatedUser user) {
-                return Optional.of(user);
+            if (attribute instanceof Long id) {
+                return id;
             }
         } catch (IllegalStateException e) {
-            return Optional.empty();
+            return null;
         }
 
-        return Optional.empty();
+        return null;
     }
 
     public boolean isAuthenticated(HttpServletRequest request) {

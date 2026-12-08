@@ -32,13 +32,9 @@ public class UsersAdminBean {
         return users;
     }
 
-    public boolean canDelete(UserSummary account) {
-        return userService.canDelete(getAdminId(), account.id(), account.username());
-    }
-
     public String promote() {
         return updateAccount(userService::promoteToAdmin,
-                "Роль выдана. Она вступит в силу после следующего входа пользователя.");
+                "Роль выдана. Права обновятся при следующем запросе пользователя.");
     }
 
     public String delete() {

@@ -20,6 +20,7 @@ public class UserBootstrap {
 
     @PostConstruct
     public void initialize() {
+        ApplicationOrigin.requireConfigured();
         userService.ensureAdmin(
                 System.getenv("INITIAL_ADMIN_USERNAME"),
                 System.getenv("INITIAL_ADMIN_PASSWORD")

@@ -42,8 +42,8 @@ public class UserService {
             return;
         }
 
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password is required");
+        if (password == null || password.isBlank() || password.length() > PasswordService.MAX_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Initial admin password must be between 1 and 128 characters");
         }
 
         String passwordHash = passwordService.hash(password);
@@ -52,13 +52,13 @@ public class UserService {
         userRepository.save(user);
     }
 
-    @Transactional
     public void register(String username, String password, String confirmation) {
         if (username == null || username.length() > 64 || !USERNAME_PATTERN.matcher(username).matches()) {
             throw new IllegalArgumentException("Логин: от 3 до 64 букв, цифр или символов «.», «_», «-».");
         }
 
-        if (password == null || password.isBlank() || password.length() < 8 || password.length() > 128) {
+        if (password == null || password.isBlank() || password.length() < 8
+                || password.length() > PasswordService.MAX_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("Пароль должен содержать от 8 до 128 символов и не состоять только из пробелов.");
         }
 
@@ -88,8 +88,8 @@ public class UserService {
         requireAdmin(adminId);
         User user = requireUser(userId);
 
-        if (!canDelete(adminId, user.getId(), user.getUsername())) {
-            throw new IllegalArgumentException("Нельзя удалить стартового администратора или собственный аккаунт.");
+        if (user.getRole() != UserRole.USER) {
+            throw new IllegalArgumentException("Нельзя удалить аккаунт администратора.");
         }
 
         if (!userRepository.deleteById(userId)) {
@@ -98,16 +98,11 @@ public class UserService {
         userDeletedEvent.fire(new UserDeletedEvent(userId));
     }
 
-    public boolean canDelete(Long adminId, Long userId, String username) {
-        return adminId != null && !adminId.equals(userId)
-                && !username.equals(System.getenv("INITIAL_ADMIN_USERNAME"));
-    }
-
     private User requireUser(Long userId) {
         if (userId == null) {
             throw new IllegalArgumentException("Пользователь не найден.");
         }
-        return userRepository.findById(userId)
+        return userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден."));
     }
 
