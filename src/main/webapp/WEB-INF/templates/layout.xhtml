@@ -49,10 +49,9 @@
             <h:outputText value="#{currentUserBean.username}"
                           escape="true"/>
 
-            <h:form id="logoutForm">
-                <h:commandButton value="Выйти"
-                                 action="#{currentUserBean.logout}"/>
-            </h:form>
+            <form id="logoutForm" method="post" action="#{request.contextPath}/logout">
+                <input type="submit" value="Выйти"/>
+            </form>
 
         </h:panelGroup>
 

@@ -13,6 +13,7 @@
         <class>org.example.entity.User</class>
         <class>org.example.entity.AreaVersion</class>
         <class>org.example.entity.CheckResult</class>
+        <class>org.example.entity.PersistentSession</class>
 
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 

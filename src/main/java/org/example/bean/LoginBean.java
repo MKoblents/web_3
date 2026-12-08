@@ -6,6 +6,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.example.dto.AuthenticatedUser;
 import org.example.service.AuthService;
 import org.example.service.SessionService;
@@ -42,17 +43,14 @@ public class LoginBean {
                 return null;
             }
 
-            sessionService.login(getRequest(), user.get());
+            var external = context.getExternalContext();
+            sessionService.login((HttpServletRequest) external.getRequest(),
+                    (HttpServletResponse) external.getResponse(), user.get());
 
             return "/check.xhtml?faces-redirect=true";
         } finally {
             password = null;
         }
-    }
-
-    private HttpServletRequest getRequest() {
-        return (HttpServletRequest) FacesContext.getCurrentInstance()
-                .getExternalContext().getRequest();
     }
 
     public String getUsername() {

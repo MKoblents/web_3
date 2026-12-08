@@ -1,6 +1,7 @@
 package org.example.filter;
 
 import jakarta.inject.Inject;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -32,7 +33,7 @@ public class AuthenticationFilter implements Filter {
 
         String path = getPath(httpRequest);
 
-        if (isPublicPath(path)) {
+        if (path.equals("/health") || path.startsWith("/jakarta.faces.resource/")) {
             chain.doFilter(request, response);
             return;
         }
@@ -40,6 +41,15 @@ public class AuthenticationFilter implements Filter {
         Optional<AuthenticatedUser> user = sessionService.getCurrentUser(httpRequest);
 
         httpResponse.setHeader("Cache-Control", "no-store");
+
+        if (user.isEmpty() && canRestore(httpRequest, path)) {
+            user = sessionService.restore(httpRequest, httpResponse);
+        }
+
+        if (isPublicPath(path) || path.equals("/logout")) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         if (user.isEmpty()) {
             handleUnauthenticated(httpRequest, httpResponse, path);
@@ -65,10 +75,14 @@ public class AuthenticationFilter implements Filter {
         return path.isEmpty()
                 || path.equals("/")
                 || path.equals("/index.xhtml")
-                || path.equals("/health")
                 || path.equals("/login.xhtml")
-                || path.equals("/register.xhtml")
-                || path.startsWith("/jakarta.faces.resource/");
+                || path.equals("/register.xhtml");
+    }
+
+    private boolean canRestore(HttpServletRequest request, String path) {
+        return request.getDispatcherType() == DispatcherType.REQUEST && !path.equals("/logout")
+                && ("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod())
+                    || ("POST".equals(request.getMethod()) && path.endsWith(".xhtml")));
     }
 
     private boolean isApiPath(String path) {

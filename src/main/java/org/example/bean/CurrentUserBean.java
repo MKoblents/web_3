@@ -39,12 +39,6 @@ public class CurrentUserBean {
                 .orElse("");
     }
 
-    public String logout() {
-        sessionService.logout(getRequest());
-
-        return "/login.xhtml?faces-redirect=true";
-    }
-
     private HttpServletRequest getRequest() {
         return (HttpServletRequest) FacesContext.getCurrentInstance()
                 .getExternalContext().getRequest();

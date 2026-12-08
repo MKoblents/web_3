@@ -25,6 +25,10 @@ public final class ApplicationOrigin {
                 && port(CONFIGURED) == port(candidate);
     }
 
+    public static boolean isSecure() {
+        return CONFIGURED != null && "https".equalsIgnoreCase(CONFIGURED.getScheme());
+    }
+
     private static URI parse(String value) {
         if (value == null) {
             return null;

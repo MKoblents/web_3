@@ -2,12 +2,24 @@ package org.example.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.example.config.ApplicationOrigin;
 import org.example.dto.AuthenticatedUser;
-import org.example.repository.UserRepository;
+import org.example.repository.PersistentSessionRepository;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @ApplicationScoped
 public class SessionService {
@@ -16,21 +28,42 @@ public class SessionService {
     private CsrfService csrfService;
 
     @Inject
-    private UserRepository userRepository;
+    private PersistentSessionRepository persistentSessions;
 
-    private static final String USER_ATTRIBUTE = "authenticatedUserId";
+    private static final String COOKIE_NAME = "WEB3_AUTH";
+    private static final Pattern TOKEN_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
+    private static final String SESSION_TOKEN_HASH = SessionService.class.getName() + ".tokenHash";
     private static final String VERIFIED_USER = SessionService.class.getName() + ".verifiedUser";
     private static final int SESSION_TIMEOUT = 30 * 60;
+    private static final Duration PERSISTENT_LIFETIME = Duration.ofDays(30);
 
-    public void login(HttpServletRequest request, AuthenticatedUser user) {
-        HttpSession session = request.getSession(true);
+    private final SecureRandom random = new SecureRandom();
 
-        request.changeSessionId();
+    public void login(HttpServletRequest request, HttpServletResponse response, AuthenticatedUser user) {
+        byte[] bytes = new byte[32];
+        random.nextBytes(bytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String tokenHash = hash(token);
 
-        session.setAttribute(USER_ATTRIBUTE, user.id());
-        request.setAttribute(VERIFIED_USER, user);
-        session.setMaxInactiveInterval(SESSION_TIMEOUT);
-        csrfService.generateToken(session);
+        persistentSessions.replace(tokenHash, user.id(), Instant.now().plus(PERSISTENT_LIFETIME),
+                getSessionTokenHash(request.getSession(false)), getCookieHash(request));
+        bindSession(request, tokenHash, user);
+        writeCookie(request, response, token, (int) PERSISTENT_LIFETIME.toSeconds());
+    }
+
+    public Optional<AuthenticatedUser> restore(HttpServletRequest request, HttpServletResponse response) {
+        String tokenHash = getCookieHash(request);
+        if (tokenHash == null) {
+            return Optional.empty();
+        }
+
+        Optional<AuthenticatedUser> user = findCurrentUser(tokenHash);
+        if (user.isPresent()) {
+            bindSession(request, tokenHash, user.get());
+        } else {
+            writeCookie(request, response, "", 0);
+        }
+        return user;
     }
 
     public Long requireUserId(HttpServletRequest request) {
@@ -40,42 +73,32 @@ public class SessionService {
     }
 
     public Optional<AuthenticatedUser> getCurrentUser(HttpServletRequest request) {
-        Long id = getSessionUserId(request.getSession(false));
-        if (id == null) {
+        String tokenHash = getSessionTokenHash(request.getSession(false));
+        if (tokenHash == null) {
             return Optional.empty();
         }
-        if (request.getAttribute(VERIFIED_USER) instanceof AuthenticatedUser user && id.equals(user.id())) {
-            return Optional.of(user);
+        if (request.getAttribute(VERIFIED_USER) instanceof VerifiedUser cached && tokenHash.equals(cached.tokenHash())) {
+            return Optional.of(cached.user());
         }
-        Optional<AuthenticatedUser> user = userRepository.findPrincipal(id);
-        user.ifPresent(principal -> request.setAttribute(VERIFIED_USER, principal));
+        Optional<AuthenticatedUser> user = findCurrentUser(tokenHash);
+        user.ifPresent(principal -> request.setAttribute(VERIFIED_USER, new VerifiedUser(tokenHash, principal)));
         return user;
     }
 
-    public Optional<AuthenticatedUser> getCurrentUser(HttpSession session) {
-        return findCurrentUser(getSessionUserId(session));
+    public Optional<AuthenticatedUser> findCurrentUser(String tokenHash) {
+        return tokenHash == null ? Optional.empty() : persistentSessions.findActiveUser(tokenHash);
     }
 
-    public Optional<AuthenticatedUser> findCurrentUser(Long id) {
-        return id == null ? Optional.empty() : userRepository.findPrincipal(id);
-    }
-
-    public Long getSessionUserId(HttpSession session) {
+    public String getSessionTokenHash(HttpSession session) {
         if (session == null) {
             return null;
         }
 
         try {
-            Object attribute = session.getAttribute(USER_ATTRIBUTE);
-
-            if (attribute instanceof Long id) {
-                return id;
-            }
+            return session.getAttribute(SESSION_TOKEN_HASH) instanceof String tokenHash ? tokenHash : null;
         } catch (IllegalStateException e) {
             return null;
         }
-
-        return null;
     }
 
     public boolean isAuthenticated(HttpServletRequest request) {
@@ -88,11 +111,55 @@ public class SessionService {
                 .orElse(false);
     }
 
-    public void logout(HttpServletRequest request) {
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
         HttpSession session = request.getSession(false);
+        persistentSessions.revoke(getSessionTokenHash(session), getCookieHash(request));
 
         if (session != null) {
             session.invalidate();
         }
+        request.removeAttribute(VERIFIED_USER);
+        writeCookie(request, response, "", 0);
+    }
+
+    private void bindSession(HttpServletRequest request, String tokenHash, AuthenticatedUser user) {
+        HttpSession session = request.getSession(true);
+        request.changeSessionId();
+        session.setAttribute(SESSION_TOKEN_HASH, tokenHash);
+        session.setMaxInactiveInterval(SESSION_TIMEOUT);
+        csrfService.generateToken(session);
+        request.setAttribute(VERIFIED_USER, new VerifiedUser(tokenHash, user));
+    }
+
+    private String getCookieHash(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (COOKIE_NAME.equals(cookie.getName()) && cookie.getValue() != null
+                        && TOKEN_FORMAT.matcher(cookie.getValue()).matches()) {
+                    return hash(cookie.getValue());
+                }
+            }
+        }
+        return null;
+    }
+
+    private void writeCookie(HttpServletRequest request, HttpServletResponse response, String token, int maxAge) {
+        String path = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
+        String secure = request.isSecure() || ApplicationOrigin.isSecure() ? "; Secure" : "";
+        response.addHeader("Set-Cookie", COOKIE_NAME + "=" + token + "; Path=" + path
+                + "; Max-Age=" + maxAge + "; HttpOnly; SameSite=Lax" + secure);
+    }
+
+    private String hash(String token) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(StandardCharsets.US_ASCII)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
+    }
+
+    private record VerifiedUser(String tokenHash, AuthenticatedUser user) {
     }
 }

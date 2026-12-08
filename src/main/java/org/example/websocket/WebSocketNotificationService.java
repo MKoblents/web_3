@@ -52,16 +52,16 @@ public class WebSocketNotificationService {
 
     private void broadcast(List<Session> sessions, NotificationMessage message, boolean adminOnly) {
         String json = message.toJson();
-        Map<Long, Optional<AuthenticatedUser>> principals = new HashMap<>();
+        Map<String, Optional<AuthenticatedUser>> principals = new HashMap<>();
 
         for (Session session : sessions) {
             if (!session.isOpen()) {
                 sessionRegistry.unregister(session);
                 continue;
             }
-            Long userId = getConnectedUserId(session);
-            Optional<AuthenticatedUser> principal = userId == null ? Optional.empty()
-                    : principals.computeIfAbsent(userId, sessionService::findCurrentUser);
+            String tokenHash = getConnectedTokenHash(session);
+            Optional<AuthenticatedUser> principal = tokenHash == null ? Optional.empty()
+                    : principals.computeIfAbsent(tokenHash, sessionService::findCurrentUser);
             if (principal.isEmpty()) {
                 closeSession(session, CloseReason.CloseCodes.VIOLATED_POLICY, "Authentication required");
             } else if (!adminOnly || principal.get().isAdmin()) {
@@ -78,19 +78,16 @@ public class WebSocketNotificationService {
         });
     }
 
-    private Long getConnectedUserId(Session session) {
+    private String getConnectedTokenHash(Session session) {
         Object sessionAttribute = session.getUserProperties().get(WebSocketConfigurator.HTTP_SESSION_KEY);
-        Object userAttribute = session.getUserProperties().get(NotificationEndpoint.USER_KEY);
+        Object hashAttribute = session.getUserProperties().get(NotificationEndpoint.SESSION_TOKEN_HASH_KEY);
 
         if (!(sessionAttribute instanceof HttpSession httpSession)) {
             return null;
         }
 
-        if (!(userAttribute instanceof AuthenticatedUser connectedUser)) {
-            return null;
-        }
-
-        return connectedUser.id().equals(sessionService.getSessionUserId(httpSession)) ? connectedUser.id() : null;
+        return hashAttribute instanceof String tokenHash && tokenHash.equals(sessionService.getSessionTokenHash(httpSession))
+                ? tokenHash : null;
     }
 
     private void closeSession(Session session, CloseReason.CloseCode code, String reason) {

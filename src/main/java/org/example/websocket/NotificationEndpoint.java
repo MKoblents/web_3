@@ -20,6 +20,7 @@ public class NotificationEndpoint {
 
     public static final String USER_KEY = "authenticatedUser";
     public static final String HTTP_SESSION_ID_KEY = "httpSessionId";
+    public static final String SESSION_TOKEN_HASH_KEY = "sessionTokenHash";
 
     @Inject
     private SessionService sessionService;
@@ -38,7 +39,8 @@ public class NotificationEndpoint {
             return;
         }
 
-        Optional<AuthenticatedUser> user = sessionService.getCurrentUser(httpSession);
+        String tokenHash = sessionService.getSessionTokenHash(httpSession);
+        Optional<AuthenticatedUser> user = sessionService.findCurrentUser(tokenHash);
 
         if (user.isEmpty()) {
             closeUnauthorized(session);
@@ -48,6 +50,7 @@ public class NotificationEndpoint {
         session.getUserProperties().put(USER_KEY, user.get());
         session.getUserProperties().put(WebSocketConfigurator.HTTP_SESSION_KEY, httpSession);
         session.getUserProperties().put(HTTP_SESSION_ID_KEY, httpSession.getId());
+        session.getUserProperties().put(SESSION_TOKEN_HASH_KEY, tokenHash);
         session.getUserProperties().put(NotificationOutbox.SESSION_KEY, new NotificationOutbox());
         session.getAsyncRemote().setSendTimeout(5000);
         sessionRegistry.register(session);
