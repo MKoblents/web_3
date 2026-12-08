@@ -5,13 +5,16 @@ import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Validator;
+import org.example.config.ApiLimits;
 import org.example.dto.CheckRequest;
 import org.example.dto.CheckResponse;
 import org.example.dto.ValidationError;
 import org.example.entity.AreaVersion;
+import org.example.entity.AreaStatus;
 import org.example.entity.CheckResult;
 import org.example.entity.User;
 import org.example.event.HistoryUpdatedEvent;
+import org.example.exception.InvalidCheckRequestException;
 import org.example.logic.AreaChecker;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.CheckResultRepository;
@@ -24,8 +27,6 @@ import java.util.List;
 
 @ApplicationScoped
 public class AreaCheckService {
-
-    private static final int MAX_BATCH_SIZE = 500;
 
     @Inject
     private Validator validator;
@@ -47,19 +48,31 @@ public class AreaCheckService {
 
 
     @Transactional(rollbackOn = Exception.class)
-    public CheckResponse check(Long userId, CheckRequest request) {
-        return checkBatch(userId, Collections.singletonList(request)).get(0);
+    public CheckResponse check(Long userId, CheckRequest request, Long displayedAreaId) {
+        if (displayedAreaId == null) {
+            throw new IllegalArgumentException("Не указана отображаемая версия области.");
+        }
+        return checkBatch(userId, Collections.singletonList(request), displayedAreaId).get(0);
     }
 
     @Transactional(rollbackOn = Exception.class)
     public List<CheckResponse> checkBatch(Long userId, List<CheckRequest> requests) {
+        return checkBatch(userId, requests, null);
+    }
+
+    private List<CheckResponse> checkBatch(Long userId, List<CheckRequest> requests, Long displayedAreaId) {
         validateBatch(requests);
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new SecurityException("User not found"));
 
-        AreaVersion areaVersion = areaVersionRepository.findLatestPublished()
-                .orElseThrow(() -> new IllegalStateException("No published area"));
+        AreaVersion areaVersion = displayedAreaId == null
+                ? areaVersionRepository.findLatestPublished()
+                        .orElseThrow(() -> new IllegalStateException("No published area"))
+                : areaVersionRepository.findById(displayedAreaId)
+                        .filter(area -> area.getStatus() == AreaStatus.PUBLISHED)
+                        .orElseThrow(() -> new IllegalArgumentException("Отображаемая версия области недоступна."));
+        var transform = areaVersion.toTransform();
 
         List<CheckResponse> responses = new ArrayList<>();
 
@@ -69,7 +82,7 @@ public class AreaCheckService {
             boolean hit = areaChecker.isHit(
                     request.toPoint(),
                     request.r(),
-                    areaVersion.toTransform()
+                    transform
             );
 
             long executionTime = System.nanoTime() - start;
@@ -101,11 +114,11 @@ public class AreaCheckService {
 
     private void validateBatch(List<CheckRequest> requests) {
         if (requests == null || requests.isEmpty()) {
-            throw new IllegalArgumentException("Batch must not be empty");
+            throw new InvalidCheckRequestException("Batch must not be empty");
         }
 
-        if (requests.size() > MAX_BATCH_SIZE) {
-            throw new IllegalArgumentException("Batch must not exceed 500 points");
+        if (requests.size() > ApiLimits.MAX_BATCH_SIZE) {
+            throw new InvalidCheckRequestException("Batch must not exceed " + ApiLimits.MAX_BATCH_SIZE + " points");
         }
 
         validateAll(requests);

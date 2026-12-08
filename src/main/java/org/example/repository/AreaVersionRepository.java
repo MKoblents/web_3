@@ -2,7 +2,6 @@ package org.example.repository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import org.example.entity.AreaStatus;
 import org.example.entity.AreaVersion;
@@ -22,17 +21,6 @@ public class AreaVersionRepository {
 
     public Optional<AreaVersion> findById(Long id) {
         return Optional.ofNullable(entityManager.find(AreaVersion.class, id));
-    }
-
-    public Optional<AreaVersion> findByVersionNumber(long versionNumber) {
-        return entityManager.createQuery(
-                        "SELECT a FROM AreaVersion a WHERE a.versionNumber = :versionNumber",
-                        AreaVersion.class
-                )
-                .setParameter("versionNumber", versionNumber)
-                .getResultList()
-                .stream()
-                .findFirst();
     }
 
     public Optional<AreaVersion> findLatestPublished() {
@@ -65,11 +53,7 @@ public class AreaVersionRepository {
                 .getResultList();
     }
     public void lockPublication() {
-        entityManager.createQuery("""
-            SELECT a FROM AreaVersion a
-            WHERE a.versionNumber = 1
-            """, AreaVersion.class)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+        entityManager.createNativeQuery("SELECT 1 FROM pg_advisory_xact_lock(20772, 3)")
                 .getSingleResult();
     }
 

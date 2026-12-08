@@ -14,7 +14,7 @@
             <h:commandButton id="refreshHistory"
                              action="#{historyBean.refresh}">
                 <f:ajax execute="@this"
-                        render=":historyPanel"
+                        render=":historyResults"
                         onevent="handleNotificationAjax"
                         onerror="handleNotificationAjaxError"/>
             </h:commandButton>
@@ -22,7 +22,7 @@
             <h:commandButton id="refreshArea"
                              action="#{checkBean.refreshArea}">
                 <f:ajax execute="@this"
-                        render=":checkForm:areaStatePanel"
+                        render=":checkForm:areaStatePanel :checkForm:result"
                         onevent="handleNotificationAjax"
                         onerror="handleNotificationAjaxError"/>
             </h:commandButton>
@@ -58,9 +58,11 @@
                  class="field-error"
                  role="alert">
             </div>
+            <div id="syncError" class="field-error" role="status"></div>
 
             <h:form id="checkForm">
                 <h:panelGroup id="areaStatePanel" layout="block">
+                    <h:inputHidden id="displayedAreaId" value="#{checkBean.submittedAreaId}" required="true"/>
                     <div id="currentAreaData"
                          data-id="#{checkBean.displayedArea.id()}"
                          data-version="#{checkBean.displayedArea.versionNumber()}"
@@ -76,6 +78,8 @@
                         <h:outputText value="#{checkBean.displayedArea.versionNumber()}"/>
 
                     </p>
+                </h:panelGroup>
+
                     <h:panelGroup layout="block"
                                   styleClass="history-mode-notice"
                                   rendered="#{checkBean.historyMode}">
@@ -95,11 +99,11 @@
 
                         <h:commandButton value="Вернуться к актуальной области"
                                          action="#{checkBean.exitHistoryMode}"
-                                         onclick="if (ajaxBusy) return false;">
+                                         onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
                                     render="@form"
-                                    onevent="handleHistoryViewAjax"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandButton>
@@ -142,16 +146,18 @@
                             <span class="field-label">Радиус R</span>
 
                             <h:panelGroup id="radiusSelector" layout="block" styleClass="radius-options">
+                                <h:inputHidden id="displayedRadius" value="#{checkBean.submittedRadius}" required="true"/>
 
                                 <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
 
                                     <h:commandButton value="#{radius}"
                                                      action="#{checkBean.selectRadius(radius)}"
+                                                     onclick="if (isCheckBusy()) return false;"
                                                      styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
 
                                         <f:ajax execute="@this"
-                                                render=":checkForm:radiusSelector"
-                                                onevent="handleRadiusAjax"
+                                                render=":checkForm:radiusSelector :checkForm:result"
+                                                onevent="handleCheckAjax"
                                                 onerror="handleAjaxError"/>
 
                                     </h:commandButton>
@@ -159,6 +165,7 @@
                                 </ui:repeat>
 
                             </h:panelGroup>
+                            <span id="radiusClientError" class="field-error" role="alert"></span>
 
                         </div>
 
@@ -180,10 +187,10 @@
                                      styleClass="button-primary"
                                      action="#{checkBean.check}"
                                      rendered="#{not checkBean.historyMode}"
-                                     onclick="if (ajaxBusy || !validateCheckForm()) return false;">
+                                     onclick="if (isCheckBusy() || !validateCheckForm()) return false;">
 
                         <f:ajax execute="@form"
-                                render="@form :historyPanel"
+                                render="@form :historyResults"
                                 onevent="handleCheckAjax"
                                 onerror="handleAjaxError"/>
 
@@ -210,8 +217,6 @@
                         </div>
                 </h:panelGroup>
 
-                </h:panelGroup>
-
             </h:form>
 
         </section>
@@ -221,7 +226,7 @@
             <h3>Координатная плоскость</h3>
 
             <ui:include src="/WEB-INF/fragments/area.xhtml"/>
-            <p class="graph-hint">Нажмите на график, чтобы проверить точку.</p>
+            <p class="graph-hint">Нажмите на график, чтобы проверить точку. Маркеры показывают точки с текущей страницы истории для выбранной версии и радиуса.</p>
             <div class="graph-legend">
                 <span class="legend-hit">Попадание</span>
                 <span class="legend-miss">Промах</span>
@@ -241,6 +246,8 @@
 
     <ui:define name="scripts">
 
+        <h:outputScript library="js" name="refresh-coordinator.js" target="body"/>
+        <h:outputScript library="js" name="area-geometry.js" target="body"/>
         <h:outputScript library="js"
                         name="coordinate-validation.js"
                         target="body"/>

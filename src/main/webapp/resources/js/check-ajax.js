@@ -1,205 +1,95 @@
-let ajaxBusy = false;
-let historyRefreshPending = false;
-let areaRefreshPending = false;
-let notificationAjaxBusy = false;
-let notificationRefreshTimer = null;
+let checkActionBusy = false;
+
+const checkRefresh = createRefreshCoordinator(
+    () => checkActionBusy,
+    job => job === "area" ? "notificationForm:refreshArea" : "notificationForm:refreshHistory",
+    message => {
+        document.getElementById("syncError").textContent = message;
+    }
+);
+
+function isCheckBusy() {
+    return checkActionBusy || checkRefresh.isBusy();
+}
 
 function setCheckLoading(loading) {
-    const indicator = document.getElementById("ajaxLoading");
+    document.getElementById("ajaxLoading").hidden = !loading;
     const button = document.getElementById("checkForm:submit");
-
-    if (indicator) {
-        indicator.hidden = !loading;
-    }
-
     if (button) {
         button.disabled = loading;
     }
 }
 
-function setAjaxError(message) {
-    const error = document.getElementById("ajaxError");
+function redrawCheck() {
+    initializeYSelectors();
+    refreshAreaOptions();
+    drawArea();
+    drawHistoryPoints();
+    drawCheckedPoint();
+}
 
-    if (error) {
-        error.textContent = message;
+function refreshAreaOptions() {
+    const select = document.getElementById("historyFilterForm:areaVersion");
+    const selected = select.value;
+    const existing = new Set(Array.from(select.options, option => option.value));
+    for (const marker of document.querySelectorAll("#historyData [data-filter-area-id]")) {
+        const {filterAreaId, filterAreaVersion} = marker.dataset;
+        if (!existing.has(filterAreaId)) {
+            select.add(new Option(`Версия №${filterAreaVersion}`, filterAreaId), 1);
+        }
     }
+    select.value = selected;
 }
 
 function handleCheckAjax(data) {
-    switch (data.status) {
-        case "begin":
-            ajaxBusy = true;
-            setAjaxError("");
-            setCheckLoading(true);
-            break;
-
-        case "success":
-            initializeYSelectors();
-            drawArea();
-            drawHistoryPoints();
-            drawCheckedPoint();
-
-            ajaxBusy = false;
-            setCheckLoading(false);
-            break;
-    }
-}
-
-function handleRadiusAjax(data) {
-    switch (data.status) {
-        case "begin":
-            ajaxBusy = true;
-            setAjaxError("");
-            setCheckLoading(true);
-            break;
-
-        case "success":
-            drawArea();
-            drawHistoryPoints();
-            drawCheckedPoint();
-
-            ajaxBusy = false;
-            setCheckLoading(false);
-            break;
-    }
-}
-function handleHistoryViewAjax(data) {
     if (data.status === "begin") {
-        ajaxBusy = true;
-        setAjaxError("");
+        checkActionBusy = true;
+        document.getElementById("ajaxError").textContent = "";
         setCheckLoading(true);
-    }
-
-    if (data.status === "success") {
+    } else if (data.status === "success") {
         try {
-            initializeYSelectors();
-            drawArea();
-            drawHistoryPoints();
-            drawCheckedPoint();
+            redrawCheck();
         } finally {
-            ajaxBusy = false;
-            setCheckLoading(false);
+            finishCheckAction();
         }
     }
 }
 
-function handleAjaxError(data) {
-    ajaxBusy = false;
+function finishCheckAction() {
+    checkActionBusy = false;
     setCheckLoading(false);
-
-    setAjaxError("Не удалось выполнить запрос.");
-
-    console.error("Status:", data.status);
-    console.error("Error name:", data.errorName);
-    console.error("Error message:", data.errorMessage);
-    console.error("Response:", data.responseText);
+    checkRefresh.process();
 }
-function handleHistoryAjax(data) {
-    if (data.status === "begin") {
-        ajaxBusy = true;
-        setAjaxError("");
-        setCheckLoading(true);
-    }
 
-    if (data.status === "success") {
-        try {
-            drawHistoryPoints();
-            drawCheckedPoint();
-        } finally {
-            ajaxBusy = false;
-            setCheckLoading(false);
-        }
-    }
+function handleAjaxError() {
+    document.getElementById("ajaxError").textContent = "Не удалось выполнить запрос.";
+    finishCheckAction();
 }
-document.addEventListener("app:notification", event => {
-    const message = event.detail;
 
-    switch (message.type) {
-        case "HISTORY_UPDATED":
-            historyRefreshPending = true;
-            break;
-
-        case "AREA_UPDATED":
-            areaRefreshPending = true;
-            break;
-
-        case "RESYNC_REQUIRED":
-            historyRefreshPending = true;
-            areaRefreshPending = true;
-            break;
-
-        default:
-            return;
-    }
-
-    processPendingNotifications();
-});
-function processPendingNotifications() {
-    if (!areaRefreshPending && !historyRefreshPending) {
-        return;
-    }
-
-    if (ajaxBusy || notificationAjaxBusy) {
-        scheduleNotificationRefresh();
-        return;
-    }
-
-    if (areaRefreshPending) {
-        const button = document.getElementById("notificationForm:refreshArea");
-
-        if (button) {
-            areaRefreshPending = false;
-            notificationAjaxBusy = true;
-            button.click();
-            return;
-        }
-    }
-
-    if (historyRefreshPending) {
-        const button = document.getElementById("notificationForm:refreshHistory");
-
-        if (button) {
-            historyRefreshPending = false;
-            notificationAjaxBusy = true;
-            button.click();
-        }
-    }
-}
-function scheduleNotificationRefresh() {
-    if (notificationRefreshTimer !== null) {
-        return;
-    }
-
-    notificationRefreshTimer = setTimeout(() => {
-        notificationRefreshTimer = null;
-        processPendingNotifications();
-    }, 100);
-}
 function handleNotificationAjax(data) {
-    if (data.status === "begin") {
-        ajaxBusy = true;
-    }
-
     if (data.status === "success") {
         try {
-            drawArea();
-            drawHistoryPoints();
-            drawCheckedPoint();
+            redrawCheck();
         } finally {
-            ajaxBusy = false;
-            notificationAjaxBusy = false;
-
-            processPendingNotifications();
+            checkRefresh.succeed();
         }
     }
 }
-function handleNotificationAjaxError(data) {
-    ajaxBusy = false;
-    notificationAjaxBusy = false;
 
-    console.error("Notification AJAX error:", data);
-
-    setAjaxError("Не удалось автоматически обновить данные");
-
-    processPendingNotifications();
+function handleNotificationAjaxError() {
+    checkRefresh.fail();
 }
+
+document.addEventListener("app:notification", ({detail}) => {
+    switch (detail.type) {
+        case "HISTORY_UPDATED":
+            checkRefresh.enqueue("history");
+            break;
+        case "AREA_UPDATED":
+            checkRefresh.enqueue("area", "history");
+            break;
+        case "RESYNC_REQUIRED":
+            checkRefresh.enqueue("area", "history");
+            break;
+    }
+});

@@ -52,12 +52,16 @@ function validateCheckForm() {
     const ySelector = document.querySelector("#checkForm .y-selector");
     const yField = ySelector.querySelector('input[type="hidden"]');
     const yError = ySelector.querySelector(".y-client-error");
+    const radius = document.querySelector("#checkForm .radius-button.selected");
+    const radiusError = document.getElementById("radiusClientError");
 
     const xMessage = validateCoordinate(xField.value, "X", rules);
     const yMessage = validateCoordinate(yField.value, "Y", rules);
+    const radiusMessage = validateCoordinate(radius?.value ?? "", "R", rules);
 
     xError.textContent = xMessage;
     yError.textContent = yMessage;
+    radiusError.textContent = radiusMessage;
 
     xField.classList.toggle("invalid-input", xMessage !== "");
     ySelector.classList.toggle("invalid-input", yMessage !== "");
@@ -65,15 +69,5 @@ function validateCheckForm() {
     xField.setAttribute("aria-invalid", String(xMessage !== ""));
     ySelector.setAttribute("aria-invalid", String(yMessage !== ""));
 
-    const valid = xMessage === "" && yMessage === "";
-
-    if (!valid) {
-        const result = document.getElementById("checkForm:result");
-
-        if (result) {
-            result.textContent = "";
-        }
-    }
-
-    return valid;
+    return xMessage === "" && yMessage === "" && radiusMessage === "";
 }

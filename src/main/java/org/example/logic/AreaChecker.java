@@ -14,10 +14,6 @@ public class AreaChecker {
     @Inject
     private CoordinateTransformer transformer;
 
-    public boolean isHit(Point point, double r) {
-        return isHit(point, r, AreaTransform.IDENTITY);
-    }
-
     public boolean isHit(Point point, double r, AreaTransform transform) {
         Point local = transformer.toLocal(point, transform);
 

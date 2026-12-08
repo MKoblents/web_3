@@ -514,7 +514,7 @@ ul.field-error, ul.success-message {
     fill: none;
 }
 
-#graphLabels, .preview-label {
+#graphLabels, #previewLabels {
     fill: #385264;
     font-size: 10px;
 }

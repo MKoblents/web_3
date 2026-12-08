@@ -88,23 +88,23 @@
                 <h:commandButton value="Применить"
                                  styleClass="button-primary"
                                  action="#{historyBean.applyFilters}"
-                                 onclick="if (ajaxBusy) return false;">
+                                 onclick="if (isCheckBusy()) return false;">
 
                     <f:ajax execute="@form"
                             render=":historyPanel"
-                            onevent="handleHistoryAjax"
+                            onevent="handleCheckAjax"
                             onerror="handleAjaxError"/>
 
                 </h:commandButton>
 
                 <h:commandButton value="Сбросить"
                                  action="#{historyBean.resetFilters}"
-                                 onclick="if (ajaxBusy) return false;">
+                                 onclick="if (isCheckBusy()) return false;">
 
                     <f:ajax execute="@this"
                             render=":historyPanel"
                             resetValues="true"
-                            onevent="handleHistoryAjax"
+                            onevent="handleCheckAjax"
                             onerror="handleAjaxError"/>
 
                 </h:commandButton>
@@ -116,6 +116,7 @@
 
         </h:form>
 
+        <h:panelGroup id="historyResults" layout="block">
         <h:form id="historyForm">
 
             <div class="history-toolbar">
@@ -142,8 +143,8 @@
 
                         <f:ajax execute="@this"
                                 listener="#{historyBean.changePageSize()}"
-                                render=":historyPanel"
-                                onevent="handleHistoryAjax"
+                                render=":historyResults"
+                                onevent="handleCheckAjax"
                                 onerror="handleAjaxError"/>
 
                     </h:selectOneMenu>
@@ -173,11 +174,11 @@
                                 value="X#{historyBean.sortIndicator('X')}"
                                 action="#{historyBean.sortBy('X')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -196,11 +197,11 @@
                                 value="Y#{historyBean.sortIndicator('Y')}"
                                 action="#{historyBean.sortBy('Y')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -219,11 +220,11 @@
                                 value="R#{historyBean.sortIndicator('R')}"
                                 action="#{historyBean.sortBy('R')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -242,11 +243,11 @@
                                 value="Результат#{historyBean.sortIndicator('HIT')}"
                                 action="#{historyBean.sortBy('HIT')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -267,11 +268,11 @@
                                 value="Версия#{historyBean.sortIndicator('AREA_VERSION')}"
                                 action="#{historyBean.sortBy('AREA_VERSION')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -290,11 +291,11 @@
                                 value="Время проверки#{historyBean.sortIndicator('CHECKED_AT')}"
                                 action="#{historyBean.sortBy('CHECKED_AT')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -313,11 +314,11 @@
                                 value="Время выполнения, нс#{historyBean.sortIndicator('EXECUTION_TIME')}"
                                 action="#{historyBean.sortBy('EXECUTION_TIME')}"
                                 styleClass="history-sort-link"
-                                onclick="if (ajaxBusy) return false;">
+                                onclick="if (isCheckBusy()) return false;">
 
                             <f:ajax execute="@this"
-                                    render=":historyPanel"
-                                    onevent="handleHistoryAjax"
+                                    render=":historyResults"
+                                    onevent="handleCheckAjax"
                                     onerror="handleAjaxError"/>
 
                         </h:commandLink>
@@ -339,11 +340,11 @@
                     <h:commandButton
                             value="Просмотр"
                             action="#{checkBean.viewHistoricalResult(point.id())}"
-                            onclick="if (ajaxBusy) return false;">
+                            onclick="if (isCheckBusy()) return false;">
 
                         <f:ajax execute="@this"
                                 render=":checkForm"
-                                onevent="handleHistoryViewAjax"
+                                onevent="handleCheckAjax"
                                 onerror="handleAjaxError"/>
 
                     </h:commandButton>
@@ -359,11 +360,11 @@
                         value="Назад"
                         action="#{historyBean.previousPage}"
                         disabled="#{not historyBean.hasPrevious}"
-                        onclick="if (ajaxBusy) return false;">
+                        onclick="if (isCheckBusy()) return false;">
 
                     <f:ajax execute="@this"
-                            render=":historyPanel"
-                            onevent="handleHistoryAjax"
+                            render=":historyResults"
+                            onevent="handleCheckAjax"
                             onerror="handleAjaxError"/>
 
                 </h:commandButton>
@@ -375,11 +376,11 @@
                         value="Вперёд"
                         action="#{historyBean.nextPage}"
                         disabled="#{not historyBean.hasNext}"
-                        onclick="if (ajaxBusy) return false;">
+                        onclick="if (isCheckBusy()) return false;">
 
                     <f:ajax execute="@this"
-                            render=":historyPanel"
-                            onevent="handleHistoryAjax"
+                            render=":historyResults"
+                            onevent="handleCheckAjax"
                             onerror="handleAjaxError"/>
 
                 </h:commandButton>
@@ -389,6 +390,10 @@
         </h:form>
 
         <div id="historyData" hidden="hidden">
+
+            <ui:repeat value="#{historyBean.areaVersions}" var="area">
+                <span data-filter-area-id="#{area.id()}" data-filter-area-version="#{area.versionNumber()}"></span>
+            </ui:repeat>
 
             <ui:repeat value="#{historyBean.results}" var="point">
 
@@ -404,6 +409,7 @@
 
         </div>
 
+        </h:panelGroup>
     </h:panelGroup>
 
 </ui:composition>

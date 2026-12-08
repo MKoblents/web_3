@@ -17,6 +17,9 @@
             <h2>Управление областями</h2>
         </div>
 
+        <div id="adminAjaxError" class="field-error" role="alert"></div>
+        <div id="adminSyncError" class="field-error" role="status"></div>
+
         <h:panelGroup id="adminPanel" layout="block" styleClass="admin-grid">
 
             <h:messages id="adminMessages"
@@ -59,7 +62,7 @@
                         <h:commandButton value="Создать черновик"
                                          styleClass="button-primary"
                                          action="#{adminBean.createDraft}"
-                                         onclick="if (adminAjaxBusy) return false;">
+                                         onclick="if (isAdminBusy()) return false;">
 
                             <f:ajax execute="@this"
                                     render=":adminPanel"
@@ -105,7 +108,7 @@
 
                             <h:commandButton value="Выбрать"
                                              action="#{adminBean.selectDraft(draft.id())}"
-                                             onclick="if (adminAjaxBusy) return false;">
+                                             onclick="if (isAdminBusy()) return false;">
 
                                 <f:ajax execute="@this"
                                         render=":adminPanel"
@@ -148,7 +151,7 @@
 
                             <h:commandButton value="Загрузить актуальную версию"
                                              action="#{adminBean.reloadDraft}"
-                                             onclick="if (adminAjaxBusy) return false;">
+                                             onclick="if (isAdminBusy()) return false;">
 
                                 <f:ajax execute="@this"
                                         render=":adminPanel"
@@ -208,7 +211,7 @@
                         <h:commandButton value="Сохранить"
                                          action="#{adminBean.saveDraft}"
                                          disabled="#{adminBean.draftConflict}"
-                                         onclick="if (adminAjaxBusy) return false;">
+                                         onclick="if (isAdminBusy()) return false;">
 
                             <f:ajax execute="@form"
                                     render=":adminPanel"
@@ -221,7 +224,7 @@
                                          action="#{adminBean.publishDraft}"
                                          disabled="#{adminBean.draftConflict}"
                                          styleClass="button-primary"
-                                         onclick="if (adminAjaxBusy) return false;">
+                                         onclick="if (isAdminBusy()) return false;">
 
                             <f:ajax execute="@form"
                                     render=":adminPanel"
@@ -232,7 +235,7 @@
 
                         <h:commandButton value="Отмена"
                                          action="#{adminBean.clearSelection}"
-                                         onclick="if (adminAjaxBusy) return false;">
+                                         onclick="if (isAdminBusy()) return false;">
 
                             <f:ajax execute="@this"
                                     render=":adminPanel"
@@ -251,7 +254,7 @@
 
                 </h:form>
 
-                <section class="draft-preview">
+                <section class="draft-preview" data-max-shift="#{adminBean.maxShift}">
                     <h4>Предпросмотр области</h4>
 
                     <div class="preview-controls">
@@ -334,14 +337,14 @@
                     <f:ajax execute="@this"
                             render=":currentAreaPanel :draftsPanel :publishedAreasPanel"
                             onevent="handleAdminNotificationAjax"
-                            onerror="handleAdminAjaxError"/>
+                            onerror="handleAdminNotificationAjaxError"/>
                 </h:commandButton>
 
                 <h:commandButton id="refreshEditor" action="#{adminBean.refreshFromNotification}">
                     <f:ajax execute="@this"
                             render=":currentAreaPanel :draftsPanel :publishedAreasPanel :editorForm:conflictPanel :editorForm:editorActions"
                             onevent="handleAdminNotificationAjax"
-                            onerror="handleAdminAjaxError"/>
+                            onerror="handleAdminNotificationAjaxError"/>
                 </h:commandButton>
             </h:form>
 
@@ -350,6 +353,8 @@
     </ui:define>
     <ui:define name="scripts">
 
+        <h:outputScript library="js" name="refresh-coordinator.js" target="body"/>
+        <h:outputScript library="js" name="area-geometry.js" target="body"/>
         <h:outputScript library="js"
                         name="area-preview.js"
                         target="body"/>
