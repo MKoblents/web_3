@@ -9,6 +9,7 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.dto.AuthenticatedUser;
+import org.example.json.JsonResponseWriter;
 import org.example.service.SessionService;
 
 import java.io.IOException;
@@ -64,6 +65,7 @@ public class AuthenticationFilter implements Filter {
         return path.isEmpty()
                 || path.equals("/")
                 || path.equals("/index.xhtml")
+                || path.equals("/health")
                 || path.equals("/login.xhtml")
                 || path.equals("/register.xhtml")
                 || path.startsWith("/jakarta.faces.resource/");
@@ -89,7 +91,7 @@ public class AuthenticationFilter implements Filter {
     ) throws IOException {
 
         if (isApiPath(path)) {
-            writeJsonError(response, 401, "Authentication required");
+            JsonResponseWriter.writeError(response, 401, "Authentication required");
             return;
         }
 
@@ -118,23 +120,11 @@ public class AuthenticationFilter implements Filter {
     ) throws IOException {
 
         if (isApiPath(path)) {
-            writeJsonError(response, 403, "Access denied");
+            JsonResponseWriter.writeError(response, 403, "Access denied");
             return;
         }
 
         response.sendError(HttpServletResponse.SC_FORBIDDEN);
     }
 
-    private void writeJsonError(
-            HttpServletResponse response,
-            int status,
-            String message
-    ) throws IOException {
-
-        response.setStatus(status);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-
-        response.getWriter().write("{\"error\":\"" + message + "\"}");
-    }
 }

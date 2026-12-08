@@ -10,7 +10,7 @@
 
     <context-param>
         <param-name>jakarta.faces.PROJECT_STAGE</param-name>
-        <param-value>Development</param-value>
+        <param-value>Production</param-value>
     </context-param>
 
     <context-param>
@@ -24,13 +24,13 @@
     </filter>
 
     <filter>
-        <filter-name>AuthenticationFilter</filter-name>
-        <filter-class>org.example.filter.AuthenticationFilter</filter-class>
+        <filter-name>CsrfFilter</filter-name>
+        <filter-class>org.example.filter.CsrfFilter</filter-class>
     </filter>
 
     <filter>
-        <filter-name>CsrfFilter</filter-name>
-        <filter-class>org.example.filter.CsrfFilter</filter-class>
+        <filter-name>AccountRateLimitFilter</filter-name>
+        <filter-class>org.example.filter.AccountRateLimitFilter</filter-class>
     </filter>
 
     <filter-mapping>
@@ -44,6 +44,12 @@
         <filter-name>CsrfFilter</filter-name>
         <url-pattern>/*</url-pattern>
         <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <filter-mapping>
+        <filter-name>AccountRateLimitFilter</filter-name>
+        <url-pattern>/login.xhtml</url-pattern>
+        <url-pattern>/register.xhtml</url-pattern>
     </filter-mapping>
 
     <servlet>

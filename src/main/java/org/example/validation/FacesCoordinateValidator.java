@@ -7,7 +7,7 @@ import jakarta.faces.validator.FacesValidator;
 import jakarta.faces.validator.Validator;
 import jakarta.faces.validator.ValidatorException;
 
-@FacesValidator(value = "coordinateValidator", managed = true)
+@FacesValidator("coordinateValidator")
 public class FacesCoordinateValidator implements Validator<Double> {
 
     @Override
