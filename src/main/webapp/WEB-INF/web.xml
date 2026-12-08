@@ -72,6 +72,11 @@
         </servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>HistoryPointsServlet</servlet-name>
+        <servlet-class>org.example.servlet.HistoryPointsServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>FacesServlet</servlet-name>
         <url-pattern>*.xhtml</url-pattern>

@@ -20,11 +20,11 @@ function setCheckLoading(loading) {
     }
 }
 
-function redrawCheck() {
+function redrawCheck(refreshPoints = false) {
     initializeYSelectors();
     refreshAreaOptions();
     drawArea();
-    drawHistoryPoints();
+    loadGraphPoints(refreshPoints);
     drawCheckedPoint();
 }
 
@@ -42,13 +42,21 @@ function refreshAreaOptions() {
 }
 
 function handleCheckAjax(data) {
+    const singleCheck = data.source?.id === "checkForm:submit";
     if (data.status === "begin") {
+        if (singleCheck) {
+            const status = document.getElementById("batchUploadStatus");
+            if (status.classList.contains("success-message")) {
+                status.textContent = "";
+                status.classList.remove("success-message");
+            }
+        }
         checkActionBusy = true;
         document.getElementById("ajaxError").textContent = "";
         setCheckLoading(true);
     } else if (data.status === "success") {
         try {
-            redrawCheck();
+            redrawCheck(singleCheck);
         } finally {
             finishCheckAction();
         }
@@ -69,7 +77,7 @@ function handleAjaxError() {
 function handleNotificationAjax(data) {
     if (data.status === "success") {
         try {
-            redrawCheck();
+            redrawCheck(data.source?.id === "notificationForm:refreshHistory");
         } finally {
             checkRefresh.succeed();
         }

@@ -3,11 +3,13 @@ package org.example.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.example.dto.GraphPoint;
 import org.example.dto.HistoryFilter;
 import org.example.dto.HistoryItem;
 import org.example.dto.HistoryPage;
 import org.example.entity.CheckResult;
 import org.example.repository.CheckResultRepository;
+import org.example.validation.CoordinateRules;
 
 import java.util.List;
 
@@ -98,6 +100,17 @@ public class HistoryService {
         }
 
         return checkResultRepository.findExportBatch(userId, cursor, EXPORT_BATCH_SIZE);
+    }
+
+    @Transactional
+    public List<GraphPoint> getGraphPoints(Long userId, long areaVersionId, double radius) {
+        if (userId == null) {
+            throw new SecurityException("Authentication required");
+        }
+        if (areaVersionId <= 0 || !CoordinateRules.isValidR(radius)) {
+            throw new IllegalArgumentException("Invalid area version or radius");
+        }
+        return checkResultRepository.findGraphPoints(userId, areaVersionId, radius);
     }
 
     private void validateParameters(

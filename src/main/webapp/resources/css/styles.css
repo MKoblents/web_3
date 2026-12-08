@@ -566,7 +566,7 @@ ul.field-error, ul.success-message {
     stroke-width: 0.8;
 }
 
-#graphError:not(:empty), #previewError:not(:empty) {
+#graphError:not(:empty), #graphPointsError:not(:empty), #previewError:not(:empty) {
     margin-top: 0.5rem;
     text-align: center;
 }

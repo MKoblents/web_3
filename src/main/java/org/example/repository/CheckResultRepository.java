@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
+import org.example.dto.GraphPoint;
 import org.example.dto.HistoryFilter;
 import org.example.dto.HistoryItem;
 import org.example.entity.CheckResult;
@@ -32,6 +33,18 @@ public class CheckResultRepository {
                 .getResultList()
                 .stream()
                 .findFirst();
+    }
+
+    public List<GraphPoint> findGraphPoints(Long userId, Long areaVersionId, double radius) {
+        return entityManager.createQuery("""
+                SELECT DISTINCT NEW org.example.dto.GraphPoint(c.x, c.y, c.hit)
+                FROM CheckResult c
+                WHERE c.user.id = :userId AND c.areaVersion.id = :areaVersionId AND c.r = :radius
+                """, GraphPoint.class)
+                .setParameter("userId", userId)
+                .setParameter("areaVersionId", areaVersionId)
+                .setParameter("radius", radius)
+                .getResultList();
     }
 
     public List<HistoryItem> findExportBatch(Long userId, HistoryItem cursor, int limit) {

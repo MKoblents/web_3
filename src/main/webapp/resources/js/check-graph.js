@@ -1,3 +1,6 @@
+let graphPointsKey = null;
+let graphPointsRequest = null;
+
 function getSelectedRadius() {
     const button = document.querySelector(
         "#checkForm .radius-button.selected"
@@ -146,61 +149,77 @@ function initializeGraph() {
 
     drawCoordinateGrid(document.getElementById("graphGrid"), document.getElementById("graphLabels"));
     drawArea();
-    drawHistoryPoints();
+    loadGraphPoints();
     drawCheckedPoint();
 
     svg.addEventListener("click", handleGraphClick);
 }
-function drawHistoryPoints() {
+async function loadGraphPoints(force = false) {
+    const svg = document.getElementById("areaGraph");
     const group = document.getElementById("historyPoints");
+    const error = document.getElementById("graphPointsError");
+    const area = getCurrentAreaTransform();
+    const radius = getDisplayedRadius();
 
-    if (!group) {
+    if (!area || !getCoordinateRules().rValues.includes(radius)) {
+        graphPointsRequest?.abort();
+        graphPointsRequest = null;
+        graphPointsKey = null;
+        group.replaceChildren();
+        error.textContent = "";
         return;
     }
 
-    group.replaceChildren();
-    if (isHistoryMode()) {
+    const key = `${area.id}/${radius}`;
+    if (!force && key === graphPointsKey) {
         return;
     }
-
-    const transform = getCurrentAreaTransform();
-    const radiusButton = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
-
-    if (!transform || !radiusButton) {
-        return;
+    if (key !== graphPointsKey) {
+        group.replaceChildren();
     }
 
-    const r = Number(radiusButton.value);
+    graphPointsRequest?.abort();
+    const request = new AbortController();
+    graphPointsRequest = request;
+    graphPointsKey = key;
+    error.textContent = "";
 
-    const points = document.querySelectorAll(
-        "#historyData .history-point"
-    );
+    const url = new URL(svg.dataset.pointsUrl, location.href);
+    url.searchParams.set("areaVersionId", area.id);
+    url.searchParams.set("r", radius);
 
-    points.forEach(point => {
-        if (point.dataset.areaId !== transform.id) {
+    try {
+        const response = await fetch(url, {signal: request.signal, cache: "no-store"});
+        if (!response.ok) {
+            throw new Error("Cannot load graph points");
+        }
+        const points = await response.json();
+        if (graphPointsRequest !== request) {
             return;
         }
 
-        if (Number(point.dataset.r) !== r) {
-            return;
+        const markers = document.createDocumentFragment();
+        for (const point of points) {
+            markers.append(createSvgElement("circle", {
+                cx: toSvgX(point.x),
+                cy: toSvgY(point.y),
+                r: 3,
+                fill: point.hit ? "#16a34a" : "#dc2626"
+            }));
         }
-
-        const x = Number(point.dataset.x);
-        const y = Number(point.dataset.y);
-        const hit = point.dataset.hit === "true";
-
-        const marker = createSvgElement("circle", {
-            cx: toSvgX(x),
-            cy: toSvgY(y),
-            r: 3,
-            fill: hit ? "#16a34a" : "#dc2626"
-        });
-
-        group.appendChild(marker);
-    });
+        group.replaceChildren(markers);
+    } catch {
+        if (graphPointsRequest === request) {
+            graphPointsKey = null;
+            error.textContent = "Не удалось загрузить сохранённые точки.";
+        }
+    } finally {
+        if (graphPointsRequest === request) {
+            graphPointsRequest = null;
+        }
+    }
 }
+
 function getCurrentAreaTransform() {
     const element = document.getElementById("currentAreaData");
 

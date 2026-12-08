@@ -241,7 +241,7 @@
             <h3>Координатная плоскость</h3>
 
             <ui:include src="/WEB-INF/fragments/area.xhtml"/>
-            <p class="graph-hint">Нажмите на график, чтобы проверить точку. Маркеры показывают точки с текущей страницы истории для выбранной версии и радиуса.</p>
+            <p class="graph-hint">Нажмите на график, чтобы проверить точку. Показаны все ваши проверки для отображаемой версии и радиуса.</p>
             <div class="graph-legend">
                 <span class="legend-hit">Попадание</span>
                 <span class="legend-miss">Промах</span>
@@ -268,14 +268,14 @@
                         target="body"/>
 
         <h:outputScript library="js"
-                        name="check-ajax.js"
+                        name="check-page-ajax.js"
                         target="body"/>
 
         <h:outputScript library="js"
-                        name="area-graph.js"
+                        name="check-graph.js"
                         target="body"/>
 
-        <h:outputScript library="js" name="batch-upload.js" target="body"/>
+        <h:outputScript library="js" name="check-batch-upload.js" target="body"/>
 
     </ui:define>
 

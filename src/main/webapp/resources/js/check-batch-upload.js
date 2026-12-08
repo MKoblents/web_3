@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
         retry.hidden = true;
         showStatus(`Отправляется файл «${upload.file.name}»…`);
 
+        let results;
         try {
             const response = await fetch(section.dataset.endpoint, {
                 method: "POST",
@@ -67,19 +68,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const results = await response.json();
+            results = await response.json();
             if (!Array.isArray(results)) {
                 throw new Error("Expected an array of check results");
             }
-            showStatus(`Проверено точек: ${results.length}. Результаты сохранены в истории.`, "success");
-            upload = null;
-            checkRefresh.enqueue("history");
         } catch {
             showStatus("Не удалось получить ответ сервера. Повторите отправку, чтобы не создать дубликаты.", "error");
             retry.hidden = false;
+            return;
         } finally {
             busy = false;
             choose.disabled = false;
+        }
+
+        upload = null;
+        showStatus(`Проверено точек: ${results.length}. Результаты сохранены в истории.`, "success");
+        if (!isHistoryMode() && `${results[0]?.areaVersionId}` !== getCurrentAreaTransform()?.id) {
+            checkRefresh.enqueue("area", "history");
+        } else {
+            checkRefresh.enqueue("history");
         }
     }
 

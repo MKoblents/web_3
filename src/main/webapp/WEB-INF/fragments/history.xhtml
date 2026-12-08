@@ -395,18 +395,6 @@
                 <span data-filter-area-id="#{area.id()}" data-filter-area-version="#{area.versionNumber()}"></span>
             </ui:repeat>
 
-            <ui:repeat value="#{historyBean.results}" var="point">
-
-                <span class="history-point"
-                      data-x="#{point.x()}"
-                      data-y="#{point.y()}"
-                      data-r="#{point.r()}"
-                      data-hit="#{point.hit()}"
-                      data-area-id="#{point.areaVersionId()}">
-                </span>
-
-            </ui:repeat>
-
         </div>
 
         </h:panelGroup>
