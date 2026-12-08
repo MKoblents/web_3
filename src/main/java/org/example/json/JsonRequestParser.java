@@ -8,6 +8,7 @@ import jakarta.json.JsonValue;
 
 import org.example.config.ApiLimits;
 import org.example.dto.CheckRequest;
+import org.example.exception.InvalidCheckRequestException;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class JsonRequestParser {
 
                 case ARRAY -> parseBatch(value);
 
-                default -> throw new IllegalArgumentException(
+                default -> throw new InvalidCheckRequestException(
                         "Expected JSON object or array"
                 );
             };
@@ -40,8 +41,8 @@ public class JsonRequestParser {
         var array = value.asJsonArray();
 
         if (array.isEmpty() || array.size() > ApiLimits.MAX_BATCH_SIZE) {
-            throw new IllegalArgumentException(
-                    "Batch must contain between 1 and 500 points"
+            throw new InvalidCheckRequestException(
+                    "Batch must contain between 1 and " + ApiLimits.MAX_BATCH_SIZE + " points"
             );
         }
 
@@ -50,7 +51,7 @@ public class JsonRequestParser {
         for (JsonValue item : array) {
 
             if (item.getValueType() != JsonValue.ValueType.OBJECT) {
-                throw new IllegalArgumentException(
+                throw new InvalidCheckRequestException(
                         "Each point must be a JSON object"
                 );
             }
@@ -79,7 +80,7 @@ public class JsonRequestParser {
         }
 
         if (value.getValueType() != JsonValue.ValueType.NUMBER) {
-            throw new IllegalArgumentException(
+            throw new InvalidCheckRequestException(
                     name + " must be a number"
             );
         }

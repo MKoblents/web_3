@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.example.exception.IdempotencyConflictException;
+import org.example.exception.InvalidCheckRequestException;
 import org.example.exception.PointValidationException;
 import org.example.exception.RequestTooLargeException;
 import org.example.http.RequestBodyReader;
@@ -60,7 +61,7 @@ public class AreaCheckServlet extends HttpServlet {
         } catch (IdempotencyConflictException e) {
             JsonResponseWriter.writeError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
             return;
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidCheckRequestException e) {
             JsonResponseWriter.writeError(response, 400, e.getMessage());
             return;
         } catch (JsonException e) {
@@ -83,7 +84,7 @@ public class AreaCheckServlet extends HttpServlet {
         String key = values.nextElement();
         if (values.hasMoreElements() || key.isEmpty() || key.length() > MAX_KEY_LENGTH
                 || !key.chars().allMatch(c -> c >= '!' && c <= '~' && c != ',')) {
-            throw new IllegalArgumentException("Invalid Idempotency-Key");
+            throw new InvalidCheckRequestException("Invalid Idempotency-Key");
         }
 
         return key;
