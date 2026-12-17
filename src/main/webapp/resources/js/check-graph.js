@@ -1,101 +1,5 @@
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-const CENTER_X = 160;
-const CENTER_Y = 160;
-const SCALE = 25;
-
-function toSvgX(x) {
-    return CENTER_X + x * SCALE;
-}
-
-function toSvgY(y) {
-    return CENTER_Y - y * SCALE;
-}
-
-function toMathX(x) {
-    return (x - CENTER_X) / SCALE;
-}
-
-function toMathY(y) {
-    return (CENTER_Y - y) / SCALE;
-}
-
-function createSvgElement(tag, attributes) {
-    const element = document.createElementNS(SVG_NS, tag);
-
-    for (const [name, value] of Object.entries(attributes)) {
-        element.setAttribute(name, value);
-    }
-
-    return element;
-}
-
-function drawGrid() {
-    const grid = document.getElementById("graphGrid");
-    const labels = document.getElementById("graphLabels");
-
-    grid.replaceChildren();
-    labels.replaceChildren();
-
-    for (let i = -5; i <= 5; i++) {
-        if (i === 0) {
-            continue;
-        }
-
-        const x = toSvgX(i);
-        const y = toSvgY(i);
-
-        grid.appendChild(createSvgElement("line", {
-            x1: x,
-            y1: 15,
-            x2: x,
-            y2: 305
-        }));
-
-        grid.appendChild(createSvgElement("line", {
-            x1: 15,
-            y1: y,
-            x2: 305,
-            y2: y
-        }));
-
-        const xLabel = createSvgElement("text", {
-            x: x,
-            y: CENTER_Y + 15,
-            "text-anchor": "middle"
-        });
-
-        xLabel.textContent = i;
-
-        const yLabel = createSvgElement("text", {
-            x: CENTER_X - 9,
-            y: y + 3,
-            "text-anchor": "end"
-        });
-
-        yLabel.textContent = i;
-
-        labels.appendChild(xLabel);
-        labels.appendChild(yLabel);
-    }
-
-    const xAxis = createSvgElement("text", {
-        x: 305,
-        y: 150
-    });
-
-    xAxis.textContent = "X";
-
-    const yAxis = createSvgElement("text", {
-        x: 170,
-        y: 15
-    });
-
-    yAxis.textContent = "Y";
-
-    labels.appendChild(xAxis);
-    labels.appendChild(yAxis);
-}
+let graphPointsKey = null;
+let graphPointsRequest = null;
 
 function getSelectedRadius() {
     const button = document.querySelector(
@@ -113,29 +17,8 @@ function drawArea() {
         return;
     }
 
-    const radius = r * SCALE / 2;
-
-    const rectangle = document.getElementById("areaRectangle");
-    const triangle = document.getElementById("areaTriangle");
-    const circle = document.getElementById("areaCircle");
-
-    rectangle.setAttribute("x", CENTER_X);
-    rectangle.setAttribute("y", CENTER_Y - radius);
-    rectangle.setAttribute("width", r * SCALE);
-    rectangle.setAttribute("height", radius);
-
-    triangle.setAttribute("points", [
-        `${CENTER_X - radius},${CENTER_Y}`,
-        `${CENTER_X},${CENTER_Y}`,
-        `${CENTER_X},${CENTER_Y + radius}`
-    ].join(" "));
-
-    circle.setAttribute("d", [
-        `M ${CENTER_X} ${CENTER_Y}`,
-        `L ${CENTER_X + radius} ${CENTER_Y}`,
-        `A ${radius} ${radius} 0 0 1 ${CENTER_X} ${CENTER_Y + radius}`,
-        "Z"
-    ].join(" "));
+    setAreaShape(document.getElementById("areaRectangle"),
+        document.getElementById("areaTriangle"), document.getElementById("areaCircle"), r);
     applyAreaTransform();
 }
 
@@ -169,7 +52,7 @@ function handleGraphClick(event) {
 
     error.textContent = "";
 
-    if (ajaxBusy || submit.disabled) {
+    if (isCheckBusy() || submit.disabled) {
         return;
     }
 
@@ -264,63 +147,79 @@ function initializeGraph() {
         return;
     }
 
-    drawGrid();
+    drawCoordinateGrid(document.getElementById("graphGrid"), document.getElementById("graphLabels"));
     drawArea();
-    drawHistoryPoints();
+    loadGraphPoints();
     drawCheckedPoint();
 
     svg.addEventListener("click", handleGraphClick);
 }
-function drawHistoryPoints() {
+async function loadGraphPoints(force = false) {
+    const svg = document.getElementById("areaGraph");
     const group = document.getElementById("historyPoints");
+    const error = document.getElementById("graphPointsError");
+    const area = getCurrentAreaTransform();
+    const radius = getDisplayedRadius();
 
-    if (!group) {
+    if (!area || !getCoordinateRules().rValues.includes(radius)) {
+        graphPointsRequest?.abort();
+        graphPointsRequest = null;
+        graphPointsKey = null;
+        group.replaceChildren();
+        error.textContent = "";
         return;
     }
 
-    group.replaceChildren();
-    if (isHistoryMode()) {
+    const key = `${area.id}/${radius}`;
+    if (!force && key === graphPointsKey) {
         return;
     }
-
-    const transform = getCurrentAreaTransform();
-    const radiusButton = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
-
-    if (!transform || !radiusButton) {
-        return;
+    if (key !== graphPointsKey) {
+        group.replaceChildren();
     }
 
-    const r = Number(radiusButton.value);
+    graphPointsRequest?.abort();
+    const request = new AbortController();
+    graphPointsRequest = request;
+    graphPointsKey = key;
+    error.textContent = "";
 
-    const points = document.querySelectorAll(
-        "#historyData .history-point"
-    );
+    const url = new URL(svg.dataset.pointsUrl, location.href);
+    url.searchParams.set("areaVersionId", area.id);
+    url.searchParams.set("r", radius);
 
-    points.forEach(point => {
-        if (point.dataset.areaId !== transform.id) {
+    try {
+        const response = await fetch(url, {signal: request.signal, cache: "no-store"});
+        if (!response.ok) {
+            throw new Error("Cannot load graph points");
+        }
+        const points = await response.json();
+        if (graphPointsRequest !== request) {
             return;
         }
 
-        if (Number(point.dataset.r) !== r) {
-            return;
+        const markers = document.createDocumentFragment();
+        for (const point of points) {
+            markers.append(createSvgElement("circle", {
+                cx: toSvgX(point.x),
+                cy: toSvgY(point.y),
+                r: 3,
+                fill: point.hit ? "#16a34a" : "#dc2626"
+            }));
         }
-
-        const x = Number(point.dataset.x);
-        const y = Number(point.dataset.y);
-        const hit = point.dataset.hit === "true";
-
-        const marker = createSvgElement("circle", {
-            cx: toSvgX(x),
-            cy: toSvgY(y),
-            r: 3,
-            fill: hit ? "#16a34a" : "#dc2626"
-        });
-
-        group.appendChild(marker);
-    });
+        group.replaceChildren(markers);
+    } catch {
+        if (graphPointsRequest === request) {
+            graphPointsKey = null;
+            error.textContent = "Не удалось загрузить сохранённые точки.";
+        }
+    } finally {
+        if (graphPointsRequest === request) {
+            graphPointsRequest = null;
+        }
+    }
 }
+
 function getCurrentAreaTransform() {
     const element = document.getElementById("currentAreaData");
 
@@ -358,21 +257,7 @@ function applyAreaTransform() {
         return;
     }
 
-    const shiftX = transform.dx * SCALE;
-    const shiftY = -transform.dy * SCALE;
-    const rotation = -(transform.angle % 360);
-
-    if (!Number.isFinite(shiftX) || !Number.isFinite(shiftY)) {
-        shapes.setAttribute("visibility", "hidden");
-        return;
-    }
-
-    shapes.setAttribute(
-        "transform",
-        `translate(${shiftX} ${shiftY}) rotate(${rotation} ${CENTER_X} ${CENTER_Y})`
-    );
-
-    shapes.setAttribute("visibility", "visible");
+    setAreaTransform(shapes, transform.dx, transform.dy, transform.angle);
 }
 function isHistoryMode() {
     const element = document.getElementById("currentAreaData");

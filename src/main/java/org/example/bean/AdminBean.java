@@ -9,6 +9,7 @@ import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.AreaVersionDto;
 import org.example.exception.DraftConflictException;
+import org.example.models.AreaTransform;
 import org.example.service.AreaVersionService;
 import org.example.service.SessionService;
 
@@ -73,13 +74,7 @@ public class AdminBean implements Serializable {
 
     public void selectDraft(Long draftId) {
         try {
-            AreaVersionDto draft = areaVersionService.getDrafts(getUserId())
-                    .stream()
-                    .filter(item -> item.id().equals(draftId))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("Черновик не найден"));
-
-            loadDraft(draft);
+            loadDraft(areaVersionService.getDraft(getUserId(), draftId));
         } catch (IllegalArgumentException | IllegalStateException e) {
             addError(e.getMessage());
         }
@@ -287,6 +282,10 @@ public class AdminBean implements Serializable {
 
     public boolean isDraftSelected() {
         return selectedDraftId != null;
+    }
+
+    public double getMaxShift() {
+        return AreaTransform.MAX_SHIFT;
     }
 
     public Double getDx() {

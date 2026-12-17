@@ -19,6 +19,10 @@ public class NotificationObserver {
         notificationService.notifyUser(event.userId(), new NotificationMessage(NotificationType.HISTORY_UPDATED));
     }
 
+    public void onUserDeleted(@Observes(during = TransactionPhase.AFTER_SUCCESS) UserDeletedEvent event) {
+        notificationService.disconnectUser(event.userId());
+    }
+
     public void onAreaPublished(@Observes(during = TransactionPhase.AFTER_SUCCESS) AreaPublishedEvent event) {
         notificationService.notifyAll(new NotificationMessage(NotificationType.AREA_UPDATED));
     }

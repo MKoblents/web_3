@@ -34,16 +34,6 @@ public class WebSocketSessionRegistry {
                 .toList();
     }
 
-    public List<Session> getAdminSessions() {
-        return sessions.values().stream()
-                .filter(Session::isOpen)
-                .filter(session -> {
-                    AuthenticatedUser user = getUser(session);
-                    return user != null && user.isAdmin();
-                })
-                .toList();
-    }
-
     public List<Session> getAllSessions() {
         return sessions.values().stream()
                 .filter(Session::isOpen)

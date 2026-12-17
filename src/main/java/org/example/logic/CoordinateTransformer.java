@@ -8,17 +8,6 @@ import org.example.models.Point;
 @ApplicationScoped
 public class CoordinateTransformer {
 
-    public Point toWorld(Point point, AreaTransform transform) {
-        double radians = Math.toRadians(transform.angle());
-        double cos = Math.cos(radians);
-        double sin = Math.sin(radians);
-
-        double x = point.x() * cos - point.y() * sin + transform.dx();
-        double y = point.x() * sin + point.y() * cos + transform.dy();
-
-        return new Point(x, y);
-    }
-
     public Point toLocal(Point point, AreaTransform transform) {
         double radians = Math.toRadians(transform.angle());
         double cos = Math.cos(radians);

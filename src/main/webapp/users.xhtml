@@ -1,0 +1,51 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Пользователи</ui:define>
+
+    <ui:define name="content">
+        <div class="page-heading">
+            <p class="eyebrow">Администрирование</p>
+            <h2>Пользователи</h2>
+        </div>
+
+        <section class="card">
+            <h3>Все аккаунты</h3>
+            <h:messages globalOnly="true" infoClass="success-message" errorClass="field-error"/>
+
+            <h:form id="usersForm">
+                <div class="table-scroll bounded-table" role="region" aria-label="Список пользователей" tabindex="0">
+                    <h:dataTable id="accounts" value="#{usersAdminBean.users}" var="account" styleClass="history-table">
+                        <h:column>
+                            <f:facet name="header">Логин</f:facet>
+                            <h:outputText value="#{account.username()}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Роль</f:facet>
+                            <h:outputText value="#{account.isAdmin() ? 'Администратор' : 'Пользователь'}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Действия</f:facet>
+                            <div class="user-actions">
+                                <h:commandButton value="Повысить до админа" styleClass="button-primary"
+                                                 action="#{usersAdminBean.promote}" rendered="#{not account.isAdmin()}">
+                                    <f:param name="managedUserId" value="#{account.id()}"/>
+                                </h:commandButton>
+                                <h:commandButton value="Удалить" styleClass="button-danger"
+                                                 action="#{usersAdminBean.delete}" rendered="#{not account.isAdmin()}"
+                                                 onclick="if (!confirm('Удалить аккаунт и всю его историю? Это действие нельзя отменить.')) return false;">
+                                    <f:param name="managedUserId" value="#{account.id()}"/>
+                                </h:commandButton>
+                                <h:outputText value="—" rendered="#{account.isAdmin()}"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

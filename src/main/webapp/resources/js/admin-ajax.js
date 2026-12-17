@@ -1,85 +1,54 @@
-let adminAjaxBusy = false;
-let adminRefreshPending = false;
-let adminRefreshTimer = null;
+let adminActionBusy = false;
 
-document.addEventListener("app:notification", event => {
-    const type = event.detail.type;
+const adminRefresh = createRefreshCoordinator(
+    () => adminActionBusy,
+    () => document.getElementById("editorForm")
+        ? "adminNotificationForm:refreshEditor"
+        : "adminNotificationForm:refresh",
+    message => {
+        document.getElementById("adminSyncError").textContent = message;
+    }
+);
 
-    if (type === "DRAFT_UPDATED" ||
-        type === "AREA_UPDATED" ||
-        type === "RESYNC_REQUIRED") {
+function isAdminBusy() {
+    return adminActionBusy || adminRefresh.isBusy();
+}
 
-        adminRefreshPending = true;
-
-        processAdminRefresh();
+document.addEventListener("app:notification", ({detail}) => {
+    if (["DRAFT_UPDATED", "AREA_UPDATED", "RESYNC_REQUIRED"].includes(detail.type)) {
+        adminRefresh.enqueue("areas");
     }
 });
 
-function processAdminRefresh() {
-    if (!adminRefreshPending) {
-        return;
-    }
-
-    if (adminAjaxBusy) {
-        scheduleAdminRefresh();
-        return;
-    }
-
-    const editor = document.getElementById("editorForm");
-
-    const buttonId = editor
-        ? "adminNotificationForm:refreshEditor"
-        : "adminNotificationForm:refresh";
-
-    const button = document.getElementById(buttonId);
-
-    if (!button) {
-        return;
-    }
-
-    adminRefreshPending = false;
-    adminAjaxBusy = true;
-
-    button.click();
-}
-
-function scheduleAdminRefresh() {
-    if (adminRefreshTimer !== null) {
-        return;
-    }
-
-    adminRefreshTimer = setTimeout(() => {
-        adminRefreshTimer = null;
-        processAdminRefresh();
-    }, 100);
-}
-
 function handleAdminAjax(data) {
     if (data.status === "begin") {
-        adminAjaxBusy = true;
-    }
-
-    if (data.status === "success") {
+        adminActionBusy = true;
+        document.getElementById("adminAjaxError").textContent = "";
+    } else if (data.status === "success") {
         try {
             initializeAreaPreview();
         } finally {
-            adminAjaxBusy = false;
-            processAdminRefresh();
+            finishAdminAction();
         }
     }
 }
 
+function finishAdminAction() {
+    adminActionBusy = false;
+    adminRefresh.process();
+}
+
+function handleAdminAjaxError() {
+    document.getElementById("adminAjaxError").textContent = "Не удалось выполнить запрос.";
+    finishAdminAction();
+}
+
 function handleAdminNotificationAjax(data) {
     if (data.status === "success") {
-        adminAjaxBusy = false;
-        processAdminRefresh();
+        adminRefresh.succeed();
     }
 }
 
-function handleAdminAjaxError(data) {
-    console.error("Admin AJAX error:", data);
-
-    adminAjaxBusy = false;
-
-    processAdminRefresh();
+function handleAdminNotificationAjaxError() {
+    adminRefresh.fail();
 }

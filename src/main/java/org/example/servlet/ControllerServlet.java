@@ -31,6 +31,11 @@ public class ControllerServlet extends HttpServlet {
         switch (path) {
             case "/check" -> handleCheck(request, response);
             case "/history/export" -> handleExport(request, response);
+            case "/history/points" -> {
+                if (isMethodAllowed(request, response, List.of("GET"))) {
+                    forward("HistoryPointsServlet", request, response);
+                }
+            }
             default -> JsonResponseWriter.writeError(response, 404, "Not found");
         }
     }

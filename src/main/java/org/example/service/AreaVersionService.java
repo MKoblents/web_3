@@ -13,6 +13,7 @@ import org.example.entity.UserRole;
 import org.example.event.AreaPublishedEvent;
 import org.example.event.DraftUpdatedEvent;
 import org.example.exception.DraftConflictException;
+import org.example.models.AreaTransform;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.UserRepository;
 
@@ -91,6 +92,7 @@ public class AreaVersionService {
 
             AreaVersion draft = requireDraft(draftId);
             validateLockVersion(draft, expectedLockVersion);
+            validateTransform(draft.getDx(), draft.getDy(), draft.getAngle());
 
             AreaVersion latest = areaVersionRepository.findLatestPublished()
                     .orElseThrow(() -> new IllegalStateException("No published area"));
@@ -135,6 +137,14 @@ public class AreaVersionService {
                 .toList();
     }
 
+    @Transactional
+    public AreaVersionDto getDraft(Long userId, Long draftId) {
+        requireAdmin(userId);
+        return toDto(areaVersionRepository.findById(draftId)
+                .filter(draft -> draft.getStatus() == AreaStatus.DRAFT)
+                .orElseThrow(() -> new IllegalArgumentException("Черновик не найден.")));
+    }
+
     private AreaVersion requireDraft(Long draftId) {
         AreaVersion draft = areaVersionRepository.findById(draftId)
                 .orElseThrow(() -> new IllegalArgumentException("Area not found"));
@@ -163,7 +173,10 @@ public class AreaVersionService {
         if (!Double.isFinite(dx) ||
                 !Double.isFinite(dy) ||
                 !Double.isFinite(angle)) {
-            throw new IllegalArgumentException("Transform must contain finite numbers");
+            throw new IllegalArgumentException("Смещение и угол должны быть конечными числами.");
+        }
+        if (Math.abs(dx) > AreaTransform.MAX_SHIFT || Math.abs(dy) > AreaTransform.MAX_SHIFT) {
+            throw new IllegalArgumentException("Смещение по каждой оси должно быть от −3 до 3.");
         }
     }
 

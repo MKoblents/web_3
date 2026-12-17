@@ -19,10 +19,11 @@ import org.example.service.SessionService;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Named
@@ -49,6 +50,7 @@ public class HistoryBean implements Serializable {
 
     private String from;
     private String to;
+    private String timeZone = "UTC";
 
     private HistorySortField sortField = HistorySortField.CHECKED_AT;
     private SortDirection sortDirection = SortDirection.DESC;
@@ -80,11 +82,12 @@ public class HistoryBean implements Serializable {
 
     public void applyFilters() {
         try {
+            ZoneId zone = ZoneId.of(timeZone);
             HistoryFilter filter = new HistoryFilter(
                     areaVersionId,
                     parseHitFilter(),
-                    parseDateTime(from),
-                    parseDateTime(to),
+                    parseDateTime(from, zone, false),
+                    parseDateTime(to, zone, true),
                     sortField,
                     sortDirection
             );
@@ -92,10 +95,10 @@ public class HistoryBean implements Serializable {
             activeFilter = filter;
 
             firstPage();
-        } catch (IllegalArgumentException | DateTimeParseException e) {
+        } catch (IllegalArgumentException | DateTimeException e) {
             addError(
-                    "Проверьте параметры фильтрации. " +
-                            "Начало периода должно быть не позже окончания."
+                    "Проверьте даты и часовой пояс. Указанное время должно существовать, " +
+                            "а начало периода — быть не позже окончания."
             );
         }
     }
@@ -193,13 +196,18 @@ public class HistoryBean implements Serializable {
         };
     }
 
-    private Instant parseDateTime(String value) {
+    private Instant parseDateTime(String value, ZoneId zone, boolean endOfRange) {
         if (value == null || value.isBlank()) {
             return null;
         }
 
-        return LocalDateTime.parse(value)
-                .toInstant(ZoneOffset.UTC);
+        LocalDateTime localTime = LocalDateTime.parse(value);
+        List<ZoneOffset> offsets = zone.getRules().getValidOffsets(localTime);
+        if (offsets.isEmpty()) {
+            throw new DateTimeException("Local time does not exist in the selected time zone");
+        }
+
+        return localTime.toInstant(offsets.get(endOfRange ? offsets.size() - 1 : 0));
     }
 
     private HttpServletRequest getRequest() {
@@ -296,6 +304,14 @@ public class HistoryBean implements Serializable {
 
     public void setTo(String to) {
         this.to = to;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(String timeZone) {
+        this.timeZone = timeZone == null || timeZone.isBlank() ? "UTC" : timeZone;
     }
 
     public HistorySortField getSortField() {

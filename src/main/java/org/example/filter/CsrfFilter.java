@@ -8,10 +8,11 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.example.config.ApplicationOrigin;
+import org.example.json.JsonResponseWriter;
 import org.example.service.CsrfService;
 
 import java.io.IOException;
-import java.net.URI;
 import java.util.Set;
 
 public class CsrfFilter implements Filter {
@@ -61,35 +62,14 @@ public class CsrfFilter implements Filter {
             source = request.getHeader("Referer");
         }
 
-        if (source == null) {
-            return false;
-        }
-
-        try {
-            URI uri = URI.create(source);
-
-            int port = uri.getPort();
-
-            if (port == -1) {
-                port = "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
-            }
-
-            return request.getScheme().equalsIgnoreCase(uri.getScheme())
-                    && request.getServerName().equalsIgnoreCase(uri.getHost())
-                    && request.getServerPort() == port;
-
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
+        return ApplicationOrigin.matches(source);
     }
 
     private void reject(HttpServletResponse response, boolean apiRequest) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 
         if (apiRequest) {
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"error\":\"Invalid CSRF token\"}");
+            JsonResponseWriter.writeError(response, HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token");
         } else {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
         }

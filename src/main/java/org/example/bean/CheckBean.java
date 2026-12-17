@@ -8,7 +8,11 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.example.dto.*;
+import org.example.dto.AreaVersionDto;
+import org.example.dto.CheckRequest;
+import org.example.dto.CheckResponse;
+import org.example.dto.HistoryItem;
+import org.example.dto.ValidationError;
 import org.example.exception.PointValidationException;
 import org.example.service.AreaCheckService;
 import org.example.service.AreaVersionService;
@@ -44,6 +48,8 @@ public class CheckBean implements Serializable {
     private Double x;
     private Double y;
     private Double r;
+    private Long submittedAreaId;
+    private Double submittedRadius;
 
     private CheckResponse result;
 
@@ -59,8 +65,9 @@ public class CheckBean implements Serializable {
     private SessionService sessionService;
 
     public void selectRadius(Double radius) {
-        if (!isHistoryMode() && CoordinateRules.isValidR(radius)) {
+        if (!isHistoryMode() && CoordinateRules.isValidR(radius) && !Objects.equals(r, radius)) {
             r = radius;
+            result = null;
         }
     }
     public void viewHistoricalResult(Long resultId) {
@@ -132,9 +139,12 @@ public class CheckBean implements Serializable {
 
         try {
             Long userId = sessionService.requireUserId(httpRequest);
-            CheckRequest request = new CheckRequest(x, y, r);
-            result = areaCheckService.check(userId, request);
-            currentArea = areaVersionService.getPublishedArea(result.areaVersionId());
+            CheckRequest request = new CheckRequest(x, y, submittedRadius);
+            result = areaCheckService.check(userId, request, submittedAreaId);
+            if (!currentArea.id().equals(result.areaVersionId())) {
+                currentArea = areaVersionService.getPublishedArea(result.areaVersionId());
+            }
+            r = result.r();
             historyBean.firstPage();
 
         } catch (PointValidationException e) {
@@ -148,6 +158,9 @@ public class CheckBean implements Serializable {
 
             context.validationFailed();
 
+        } catch (IllegalArgumentException e) {
+            context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
+            context.validationFailed();
         } catch (SecurityException e) {
             context.addMessage(null, new FacesMessage(
                     FacesMessage.SEVERITY_ERROR,
@@ -156,6 +169,9 @@ public class CheckBean implements Serializable {
             ));
 
             context.validationFailed();
+        } finally {
+            submittedAreaId = null;
+            submittedRadius = null;
         }
     }
 
@@ -183,6 +199,22 @@ public class CheckBean implements Serializable {
         this.r = r;
     }
 
+    public Long getSubmittedAreaId() {
+        return getDisplayedArea().id();
+    }
+
+    public void setSubmittedAreaId(Long submittedAreaId) {
+        this.submittedAreaId = submittedAreaId;
+    }
+
+    public Double getSubmittedRadius() {
+        return r;
+    }
+
+    public void setSubmittedRadius(Double submittedRadius) {
+        this.submittedRadius = submittedRadius;
+    }
+
     public CheckResponse getResult() {
         return result;
     }
@@ -196,7 +228,9 @@ public class CheckBean implements Serializable {
             return "";
         }
 
-        return result.hit() ? "Попадание" : "Промах";
+        return "%s · X: %s · Y: %s · R: %s · версия №%s".formatted(
+                result.hit() ? "Попадание" : "Промах",
+                result.x(), result.y(), result.r(), result.areaVersionNumber());
     }
     public void refreshArea() {
         AreaVersionDto latestArea = areaVersionService.getCurrentArea();

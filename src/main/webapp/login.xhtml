@@ -34,18 +34,21 @@
                                value="#{loginBean.password}"
                                required="true"
                                requiredMessage="Введите пароль"
+                               maxlength="128"
                                redisplay="false"/>
 
                 <h:message for="password" styleClass="field-error"/>
 
                 <h:messages globalOnly="true"
-                            styleClass="field-error"/>
+                            infoClass="success-message" errorClass="field-error"/>
 
                 <h:commandButton value="Войти"
                                  styleClass="button-primary"
                                  action="#{loginBean.login}"/>
 
             </h:form>
+
+            <p class="auth-alternate">Нет аккаунта? <h:link outcome="/register" value="Зарегистрироваться"/></p>
 
         </section>
 

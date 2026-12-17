@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
+import org.example.dto.GraphPoint;
 import org.example.dto.HistoryFilter;
 import org.example.dto.HistoryItem;
 import org.example.entity.CheckResult;
@@ -22,12 +23,6 @@ public class CheckResultRepository {
         entityManager.persist(result);
     }
 
-    public void saveAll(List<CheckResult> results) {
-        for (CheckResult result : results) {
-            entityManager.persist(result);
-        }
-    }
-
     public Optional<CheckResult> findByIdAndUserId(Long id, Long userId) {
         return entityManager.createQuery(
                         "SELECT r FROM CheckResult r JOIN FETCH r.areaVersion WHERE r.id = :id AND r.user.id = :userId",
@@ -40,24 +35,16 @@ public class CheckResultRepository {
                 .findFirst();
     }
 
-    public List<CheckResult> findByUserId(Long userId, int offset, int limit) {
-        return entityManager.createQuery(
-                        "SELECT r FROM CheckResult r JOIN FETCH r.areaVersion WHERE r.user.id = :userId ORDER BY r.checkedAt DESC, r.id DESC",
-                        CheckResult.class
-                )
+    public List<GraphPoint> findGraphPoints(Long userId, Long areaVersionId, double radius) {
+        return entityManager.createQuery("""
+                SELECT DISTINCT NEW org.example.dto.GraphPoint(c.x, c.y, c.hit)
+                FROM CheckResult c
+                WHERE c.user.id = :userId AND c.areaVersion.id = :areaVersionId AND c.r = :radius
+                """, GraphPoint.class)
                 .setParameter("userId", userId)
-                .setFirstResult(offset)
-                .setMaxResults(limit)
+                .setParameter("areaVersionId", areaVersionId)
+                .setParameter("radius", radius)
                 .getResultList();
-    }
-
-    public long countByUserId(Long userId) {
-        return entityManager.createQuery(
-                        "SELECT COUNT(r) FROM CheckResult r WHERE r.user.id = :userId",
-                        Long.class
-                )
-                .setParameter("userId", userId)
-                .getSingleResult();
     }
 
     public List<HistoryItem> findExportBatch(Long userId, HistoryItem cursor, int limit) {

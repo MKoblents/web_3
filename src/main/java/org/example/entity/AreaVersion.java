@@ -42,7 +42,7 @@ public class AreaVersion {
     public AreaVersion(double dx, double dy, double angle) {
         this.dx = dx;
         this.dy = dy;
-        this.angle = angle;
+        this.angle = AreaTransform.normalizeAngle(angle);
         this.status = AreaStatus.DRAFT;
     }
 
@@ -51,7 +51,7 @@ public class AreaVersion {
 
         this.dx = dx;
         this.dy = dy;
-        this.angle = angle;
+        this.angle = AreaTransform.normalizeAngle(angle);
     }
 
     public void publish(long versionNumber) {
@@ -62,6 +62,7 @@ public class AreaVersion {
         }
 
         this.versionNumber = versionNumber;
+        this.angle = AreaTransform.normalizeAngle(angle);
         this.status = AreaStatus.PUBLISHED;
         this.publishedAt = Instant.now();
     }
