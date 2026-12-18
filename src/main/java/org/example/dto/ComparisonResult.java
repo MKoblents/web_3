@@ -1,7 +1,10 @@
 package org.example.dto;
 
-public record ComparisonResult(int twiceHit,
-                               int twiceMiss,
-                               int hitB,
-                               int hitA){
+import java.util.List;
+
+public record ComparisonResult(int bothHit,
+                               int bothMiss,
+                               int gainedHits,
+                               int lostHits,
+                               List<TwiceCheckedPoint> changedPoints){
 }

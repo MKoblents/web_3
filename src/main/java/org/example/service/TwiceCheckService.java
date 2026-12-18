@@ -31,19 +31,25 @@ public class TwiceCheckService {
 
     public ComparisonResult compare(AreaTransform a, AreaTransform b, double r){
         var points = checkPoints(a,b,r);
-        int twiceHit = 0, twiceMiss=0, hitB=0, hitA = 0;
+        int bothHit = 0;
+        int bothMiss = 0;
+        int gainedHits= 0;
+        int lostHits= 0;
+        List<TwiceCheckedPoint> res = new ArrayList<>();
         for (TwiceCheckedPoint point: points){
             if(point.hitA()&& point.hitB()){
-                twiceHit++;
+                bothHit++;
             } else if (!point.hitA()&& !point.hitB()){
-                twiceMiss++;
+                bothMiss++;
             } else if (point.hitB()) {
-                hitB++;
+                gainedHits++;
+                res.add(point);
             }else {
-                hitA++;
+                lostHits++;
+                res.add(point);
             }
         }
-        return new ComparisonResult(twiceHit,twiceMiss,hitB, hitA);
+        return new ComparisonResult(bothHit, bothMiss, gainedHits, lostHits, res);
     }
 
 }
