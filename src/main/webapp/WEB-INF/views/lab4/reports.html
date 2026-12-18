@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${pageTitle}">Отчеты</title>
+    <script defer th:src="@{/resources/js/lab4-reports.js}"></script>
 </head>
 <body>
     <h1 th:text="${pageTitle}">Отчеты</h1>
@@ -36,10 +37,15 @@
         </tr>
         </tbody>
     </table>
-
-    <form method="post" th:action="@{/lab4/reports/clear}">
-        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
-        <button type="submit">Очистить мои отчеты</button>
-    </form>
+    <button type="button" id="clearButton" aria-haspopup="dialog">Очистить мои отчеты</button>
+    <dialog id="clearReportsDialog" aria-labelledby="clearReportsTitle" aria-describedby="clearReportsDescription">
+        <h2 id="clearReportsTitle">Очистить мои отчеты?</h2>
+        <p id="clearReportsDescription">Все ваши отчеты о сравнениях будут удалены. Это действие нельзя отменить.</p>
+        <form method="post" th:action="@{/lab4/reports/clear}">
+            <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+            <button type="button" id="cancelClearButton" autofocus>Отмена</button>
+            <button type="submit">Очистить</button>
+        </form>
+    </dialog>
 </body>
 </html>
