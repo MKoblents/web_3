@@ -15,6 +15,7 @@
         <class>org.example.entity.CheckResult</class>
         <class>org.example.entity.ComparisonReport</class>
         <class>org.example.entity.ComparisonChangedPoint</class>
+        <class>org.example.entity.ComparisonReportCleanup</class>
 
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
