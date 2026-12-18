@@ -38,6 +38,10 @@
         <h:link outcome="/login"
                 value="Войти"
                 rendered="#{not currentUserBean.authenticated}"/>
+        <h:outputLink value="#{request.contextPath}/lab4/reports"
+                      rendered="#{currentUserBean.authenticated}">
+            Reports
+        </h:outputLink>
 
         <h:panelGroup rendered="#{currentUserBean.authenticated}"
                       styleClass="user-navigation">
