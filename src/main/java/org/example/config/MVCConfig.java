@@ -1,6 +1,7 @@
 package org.example.config;
 
 import jakarta.enterprise.inject.spi.CDI;
+import org.example.service.CsrfService;
 import org.example.service.SessionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -40,5 +41,10 @@ public class MVCConfig {
     @Bean
     public SessionService sessionService() {
         return CDI.current().select(SessionService.class).get();
+    }
+
+    @Bean
+    public CsrfService csrfService() {
+        return CDI.current().select(CsrfService.class).get();
     }
 }

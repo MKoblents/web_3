@@ -3,5 +3,10 @@
     <h1 th:text="${pageTitle}">Черновой заголовок</h1>
     <h1 th:text="${user}"></h1>
     <a th:href="@{/check.xhtml}">Вернуться к проверке точек</a>
+    <a th:href="@{/lab4/compare}">Compare</a>
+    <form method="post" th:action="@{/lab4/reports/clear}">
+        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+        <button type="submit">Очистить мои отчеты</button>
+    </form>
     </body>
 </html>

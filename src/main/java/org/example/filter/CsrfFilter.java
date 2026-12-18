@@ -38,12 +38,20 @@ public class CsrfFilter implements Filter {
 
         String path = httpRequest.getServletPath();
         boolean apiRequest = path.equals("/api") || path.startsWith("/api/");
+        boolean lab4Request = path.equals("/lab4") || path.startsWith("/lab4/");
 
         if (apiRequest) {
             String token = httpRequest.getHeader(CsrfService.TOKEN_HEADER);
 
             if (!csrfService.verifyToken(httpRequest.getSession(false), token)) {
                 reject(httpResponse, true);
+                return;
+            }
+        } else if (lab4Request) {
+            String token = httpRequest.getParameter(CsrfService.TOKEN_ATTRIBUTE);
+
+            if (!csrfService.verifyToken(httpRequest.getSession(false), token)) {
+                reject(httpResponse, false);
                 return;
             }
         } else if (!isSameOrigin(httpRequest)) {
