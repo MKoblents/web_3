@@ -6,6 +6,7 @@ public record ComparisonReportDetails(
         ComparisonReportListItem summary,
         AreaTransform transformA,
         AreaTransform transformB,
-        ComparisonResult result
+        ComparisonResult result,
+        ComparisonPlot plot
 ) {
 }

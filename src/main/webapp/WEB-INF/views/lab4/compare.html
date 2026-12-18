@@ -49,6 +49,27 @@
         <dd th:text="${result.lostHits()}"></dd>
     </dl>
 
+    <figure class="comparison-plot" th:with="plot=${report.plot()}">
+        <figcaption>
+            <span class="comparison-plot-label comparison-plot-label-a" th:text="|Версия A: №${summary.versionA()}|"></span>
+            <span class="comparison-plot-label comparison-plot-label-b" th:text="|Версия B: №${summary.versionB()}|"></span>
+        </figcaption>
+        <svg xmlns="http://www.w3.org/2000/svg" th:attr="viewBox=${plot.viewBox()}" role="img"
+             aria-labelledby="comparisonPlotTitle comparisonPlotDescription">
+            <title id="comparisonPlotTitle">Сравнение контуров областей</title>
+            <desc id="comparisonPlotDescription">На общих осях X и Y версия A показана сплошной линией, версия B — пунктирной.</desc>
+            <g class="comparison-plot-axes">
+                <line th:attr="x1=${14 - plot.halfWidth()}, x2=${plot.halfWidth() - 24}" y1="0" y2="0"/>
+                <line x1="0" x2="0" th:attr="y1=${24 - plot.halfHeight()}, y2=${plot.halfHeight() - 14}"/>
+            </g>
+            <text th:attr="x=${plot.halfWidth() - 19}" y="5">X</text>
+            <text x="0" th:attr="y=${18 - plot.halfHeight()}" text-anchor="middle">Y</text>
+            <text x="-8" y="16" text-anchor="end">0</text>
+            <path class="comparison-contour-a" th:attr="d=${plot.pathA()}"/>
+            <path class="comparison-contour-b" th:attr="d=${plot.pathB()}"/>
+        </svg>
+    </figure>
+
     <h3 id="changedPointsTitle">Изменившиеся точки</h3>
     <p th:if="${result.changedPoints().isEmpty()}">На исследованной сетке результаты не изменились.</p>
     <div class="table-scroll" th:unless="${result.changedPoints().isEmpty()}">

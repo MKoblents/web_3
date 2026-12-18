@@ -9,6 +9,8 @@ import org.example.dto.ComparisonReportsPage;
 import org.example.dto.ComparisonResult;
 import org.example.dto.TwiceCheckedPoint;
 import org.example.entity.*;
+import org.example.logic.ComparisonPlotBuilder;
+import org.example.models.AreaTransform;
 import org.example.models.Point;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.ComparisonReportRepository;
@@ -33,6 +35,9 @@ public class ComparisonReportService {
 
     @Inject
     private ComparisonReportRepository comparisonReportRepository;
+
+    @Inject
+    private ComparisonPlotBuilder comparisonPlotBuilder;
 
     @Transactional
     public Long createReport(Long userId, Long areaAId, Long areaBId, Double r) {
@@ -85,9 +90,10 @@ public class ComparisonReportService {
             ComparisonResult result = new ComparisonResult(
                     report.getBothHit(), report.getBothMiss(), report.getGainedHits(), report.getLostHits(), changedPoints
             );
-            return new ComparisonReportDetails(
-                    toListItem(report), report.getAreaA().toTransform(), report.getAreaB().toTransform(), result
-            );
+            AreaTransform areaA = report.getAreaA().toTransform();
+            AreaTransform areaB = report.getAreaB().toTransform();
+            return new ComparisonReportDetails(toListItem(report), areaA, areaB, result,
+                    comparisonPlotBuilder.build(report.getR(), areaA, areaB));
         });
     }
 

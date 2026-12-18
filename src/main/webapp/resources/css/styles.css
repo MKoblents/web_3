@@ -684,6 +684,66 @@ ul.field-error, ul.success-message {
     font-weight: 700;
 }
 
+.comparison-plot {
+    --contour-a: #19589a;
+    --contour-b: #a13d1f;
+    max-width: 40rem;
+    margin: 1.25rem 0;
+}
+
+.comparison-plot figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.comparison-plot-label {
+    font-weight: 700;
+}
+
+.comparison-plot-label-a {
+    color: var(--contour-a);
+}
+
+.comparison-plot-label-b {
+    color: var(--contour-b);
+}
+
+.comparison-plot svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+}
+
+.comparison-plot svg text {
+    fill: #263746;
+    font-size: 15px;
+}
+
+.comparison-plot-axes {
+    stroke: #536774;
+    stroke-width: 1.25;
+}
+
+.comparison-contour-a, .comparison-contour-b {
+    fill: none;
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.comparison-contour-a {
+    stroke: var(--contour-a);
+}
+
+.comparison-contour-b {
+    stroke: var(--contour-b);
+    stroke-dasharray: 8 5;
+}
+
 .history-empty, .empty-note {
     display: block;
     padding: 0.75rem 0;
