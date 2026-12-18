@@ -1,12 +1,45 @@
+<!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-    <body>
-    <h1 th:text="${pageTitle}">Черновой заголовок</h1>
-    <h1 th:text="${user}"></h1>
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Отчеты</title>
+</head>
+<body>
+    <h1 th:text="${pageTitle}">Отчеты</h1>
+    <p th:text="${user}"></p>
     <a th:href="@{/check.xhtml}">Вернуться к проверке точек</a>
-    <a th:href="@{/lab4/compare}">Compare</a>
+    <a th:href="@{/lab4/compare}">Сравнить версии</a>
+
+    <dl th:with="totals=${reportsPage.totals()}">
+        <dt>Исследовано точек</dt>
+        <dd th:text="${totals.checkedPoints()}"></dd>
+        <dt>Промах → попадание</dt>
+        <dd th:text="${totals.gainedHits()}"></dd>
+        <dt>Попадание → промах</dt>
+        <dd th:text="${totals.lostHits()}"></dd>
+        <dt>Последняя очистка</dt>
+        <dd th:text="${reportsPage.lastClearedAt() ?: 'Еще не очищались'}"></dd>
+    </dl>
+
+    <p th:if="${reportsPage.reports().isEmpty()}">Нет сохраненных отчетов.</p>
+    <table th:unless="${reportsPage.reports().isEmpty()}">
+        <thead>
+        <tr><th>Версия A</th><th>Версия B</th><th>R</th><th>Дата запуска</th><th>Отчет</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${reportsPage.reports()}">
+            <td th:text="${item.versionA()}"></td>
+            <td th:text="${item.versionB()}"></td>
+            <td th:text="${item.r()}"></td>
+            <td th:text="${item.createdAt()}"></td>
+            <td><a th:href="@{/lab4/reports/{id}(id=${item.id()})}">Открыть отчет</a></td>
+        </tr>
+        </tbody>
+    </table>
+
     <form method="post" th:action="@{/lab4/reports/clear}">
         <input type="hidden" name="csrfToken" th:value="${csrfToken}">
         <button type="submit">Очистить мои отчеты</button>
     </form>
-    </body>
+</body>
 </html>

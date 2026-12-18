@@ -3,15 +3,21 @@ package org.example.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.example.dto.ComparisonReportDetails;
+import org.example.dto.ComparisonReportListItem;
+import org.example.dto.ComparisonReportsPage;
 import org.example.dto.ComparisonResult;
 import org.example.dto.TwiceCheckedPoint;
 import org.example.entity.*;
+import org.example.models.Point;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.ComparisonReportRepository;
 import org.example.repository.UserRepository;
 import org.example.validation.CoordinateRules;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class ComparisonReportService {
@@ -50,6 +56,46 @@ public class ComparisonReportService {
         }
 
         return report.getId();
+    }
+
+    @Transactional
+    public ComparisonReportsPage listReports(Long userId) {
+        List<ComparisonReportListItem> reports = comparisonReportRepository.findAllByUserId(userId)
+                .stream()
+                .map(this::toListItem)
+                .toList();
+        return new ComparisonReportsPage(
+                reports,
+                comparisonReportRepository.getTotalsByUserId(userId),
+                comparisonReportRepository.findCleanupByUserId(userId)
+                        .map(ComparisonReportCleanup::getLastClearedAt)
+                        .orElse(null)
+        );
+    }
+
+    @Transactional
+    public Optional<ComparisonReportDetails> findReport(Long reportId, Long userId) {
+        return comparisonReportRepository.findByIdAndUserId(reportId, userId).map(report -> {
+            List<TwiceCheckedPoint> changedPoints = comparisonReportRepository.findChangedPoints(reportId, userId)
+                    .stream()
+                    .map(point -> new TwiceCheckedPoint(
+                            new Point(point.getX(), point.getY()), point.isHitA(), point.isHitB()
+                    ))
+                    .toList();
+            ComparisonResult result = new ComparisonResult(
+                    report.getBothHit(), report.getBothMiss(), report.getGainedHits(), report.getLostHits(), changedPoints
+            );
+            return new ComparisonReportDetails(
+                    toListItem(report), report.getAreaA().toTransform(), report.getAreaB().toTransform(), result
+            );
+        });
+    }
+
+    private ComparisonReportListItem toListItem(ComparisonReport report) {
+        return new ComparisonReportListItem(
+                report.getId(), report.getAreaA().getVersionNumber(), report.getAreaB().getVersionNumber(),
+                report.getR(), report.getCreatedAt()
+        );
     }
 
     private User requireUser(Long userId) {

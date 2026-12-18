@@ -71,9 +71,9 @@ public class CompareController {
         AuthenticatedUser user = sessionService.getCurrentUser(request)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Требуется вход"));
 
-        comparisonReportCreator.createReport(user.id(), form.getAreaAId(), form.getAreaBId(), form.getR());
+        Long reportId = comparisonReportCreator.createReport(user.id(), form.getAreaAId(), form.getAreaBId(), form.getR());
 
-        var view = new RedirectView("/lab4/compare", true);
+        var view = new RedirectView("/lab4/reports/" + reportId, true);
         view.setStatusCode(HttpStatus.SEE_OTHER);
         view.setExposeModelAttributes(false);
         return new ModelAndView(view);

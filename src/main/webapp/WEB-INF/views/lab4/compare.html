@@ -8,7 +8,29 @@
 <h1 th:text="${pageTitle}"></h1>
 <a th:href="@{/lab4/reports}">К отчетам</a>
 
-<form method="post" th:action="@{/lab4/compare}" th:object="${comparisonForm}">
+<section th:if="${report != null}" th:with="summary=${report.summary()}, result=${report.result()}">
+    <dl>
+        <dt>Версия A</dt>
+        <dd th:text="${summary.versionA()}"></dd>
+        <dt>Версия B</dt>
+        <dd th:text="${summary.versionB()}"></dd>
+        <dt>R</dt>
+        <dd th:text="${summary.r()}"></dd>
+        <dt>Дата запуска</dt>
+        <dd th:text="${summary.createdAt()}"></dd>
+        <dt>Попадание в обе версии</dt>
+        <dd th:text="${result.bothHit()}"></dd>
+        <dt>Промах в обеих версиях</dt>
+        <dd th:text="${result.bothMiss()}"></dd>
+        <dt>Промах → попадание</dt>
+        <dd th:text="${result.gainedHits()}"></dd>
+        <dt>Попадание → промах</dt>
+        <dd th:text="${result.lostHits()}"></dd>
+    </dl>
+    <a th:href="@{/lab4/compare}">Новое сравнение</a>
+</section>
+
+<form th:if="${comparisonForm != null}" method="post" th:action="@{/lab4/compare}" th:object="${comparisonForm}">
     <input type="hidden" name="csrfToken" th:value="${csrfToken}">
 
     <label for="areaAId">Версия A</label>
