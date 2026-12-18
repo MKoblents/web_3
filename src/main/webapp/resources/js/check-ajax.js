@@ -4,6 +4,15 @@ let areaRefreshPending = false;
 let notificationAjaxBusy = false;
 let notificationRefreshTimer = null;
 
+document.addEventListener("DOMContentLoaded", () => {
+    const ajax = window.faces?.ajax ?? window.jsf?.ajax;
+    ajax?.addOnEvent(({status}) => {
+        if (status === "success") {
+            formatLocalTimes();
+        }
+    });
+});
+
 function setCheckLoading(loading) {
     const indicator = document.getElementById("ajaxLoading");
     const button = document.getElementById("checkForm:submit");

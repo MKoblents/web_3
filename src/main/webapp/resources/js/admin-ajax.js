@@ -62,6 +62,7 @@ function handleAdminAjax(data) {
     if (data.status === "success") {
         try {
             initializeAreaPreview();
+            formatLocalTimes();
         } finally {
             adminAjaxBusy = false;
             processAdminRefresh();
@@ -71,6 +72,7 @@ function handleAdminAjax(data) {
 
 function handleAdminNotificationAjax(data) {
     if (data.status === "success") {
+        formatLocalTimes();
         adminAjaxBusy = false;
         processAdminRefresh();
     }
