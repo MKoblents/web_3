@@ -1,10 +1,7 @@
 package org.example.config;
 
 import jakarta.enterprise.inject.spi.CDI;
-import org.example.service.AreaVersionService;
-import org.example.service.CsrfService;
-import org.example.service.PublishedAreaCatalog;
-import org.example.service.SessionService;
+import org.example.service.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -54,5 +51,11 @@ public class MVCConfig {
     public PublishedAreaCatalog publishedAreaCatalog() {
         AreaVersionService service = CDI.current().select(AreaVersionService.class).get();
         return service::getPublishedAreas;
+    }
+
+    @Bean
+    public ComparisonReportCreator comparisonReportCreator(){
+        ComparisonReportService service = CDI.current().select(ComparisonReportService.class).get();
+        return  service::createReport;
     }
 }

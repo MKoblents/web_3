@@ -2,12 +2,20 @@ package org.example.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import org.example.dto.ComparisonResult;
+import org.example.dto.TwiceCheckedPoint;
 import org.example.entity.AreaStatus;
 import org.example.entity.AreaVersion;
+import org.example.entity.ComparisonChangedPoint;
+import org.example.entity.ComparisonReport;
 import org.example.entity.User;
 import org.example.repository.AreaVersionRepository;
+import org.example.repository.ComparisonReportRepository;
 import org.example.repository.UserRepository;
 import org.example.validation.CoordinateRules;
+
+import java.time.Instant;
 
 @ApplicationScoped
 public class ComparisonReportService {
@@ -17,6 +25,36 @@ public class ComparisonReportService {
 
     @Inject
     private UserRepository userRepository;
+
+    @Inject
+    private TwiceCheckService twiceCheckService;
+
+    @Inject
+    private ComparisonReportRepository comparisonReportRepository;
+
+    @Transactional
+    public Long createReport(Long userId, Long areaAId, Long areaBId, Double r) {
+        validateComparisonParameters(areaAId, areaBId, r);
+        User user = requireUser(userId);
+        AreaVersion areaA = requirePublishedArea(areaAId);
+        AreaVersion areaB = requirePublishedArea(areaBId);
+
+        Instant createdAt = Instant.now();
+        ComparisonResult result = twiceCheckService.compare(areaA.toTransform(), areaB.toTransform(), r);
+        ComparisonReport report = new ComparisonReport(
+                user, areaA, areaB, r, createdAt,
+                result.bothHit(), result.bothMiss(), result.gainedHits(), result.lostHits()
+        );
+        comparisonReportRepository.saveReport(report);
+
+        for (TwiceCheckedPoint point : result.changedPoints()) {
+            comparisonReportRepository.saveChangedPoint(new ComparisonChangedPoint(
+                    report, point.point().x(), point.point().y(), point.hitA(), point.hitB()
+            ));
+        }
+
+        return report.getId();
+    }
 
     private User requireUser(Long userId) {
         if (userId == null) {
