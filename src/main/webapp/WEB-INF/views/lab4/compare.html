@@ -2,11 +2,32 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${pageTitle}">Сравнение версий</title>
+    <link rel="stylesheet" th:href="@{/resources/css/styles.css}">
 </head>
 <body>
-<h1 th:text="${pageTitle}"></h1>
-<a th:href="@{/lab4/reports}">К отчетам</a>
+<div class="site-top">
+    <header class="site-header page-width">
+        <div>
+            <p class="eyebrow">Веб-программирование</p>
+            <h1>Лабораторная работа №4</h1>
+        </div>
+        <div class="student-details">
+            <p>Кобленц Мария Алексеевна</p>
+            <div class="student-tags">
+                <span>Группа: P3206</span>
+                <span>Вариант: 666666</span>
+            </div>
+        </div>
+    </header>
+    <nav class="navigation page-width" aria-label="Основная навигация">
+        <a th:href="@{/lab4/reports}">К отчетам</a>
+    </nav>
+</div>
+
+<main class="page-width main-content">
+<h2 class="page-heading" th:text="${pageTitle}"></h2>
 
 <section th:if="${report != null}" th:with="summary=${report.summary()}, result=${report.result()}">
     <dl>
@@ -27,6 +48,32 @@
         <dt>Попадание → промах</dt>
         <dd th:text="${result.lostHits()}"></dd>
     </dl>
+
+    <h3 id="changedPointsTitle">Изменившиеся точки</h3>
+    <p th:if="${result.changedPoints().isEmpty()}">На исследованной сетке результаты не изменились.</p>
+    <div class="table-scroll" th:unless="${result.changedPoints().isEmpty()}">
+        <table class="history-table" aria-labelledby="changedPointsTitle">
+            <thead>
+            <tr>
+                <th scope="col">X</th>
+                <th scope="col">Y</th>
+                <th scope="col">Версия A</th>
+                <th scope="col">Версия B</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="check : ${result.changedPoints()}">
+                <td th:text="${#numbers.formatDecimal(check.point().x(), 1, 1)}"></td>
+                <td th:text="${#numbers.formatDecimal(check.point().y(), 1, 0)}"></td>
+                <td th:text="${check.hitA() ? 'Попадание' : 'Промах'}"
+                    th:class="${check.hitA() ? 'hit' : 'miss'}"></td>
+                <td th:text="${check.hitB() ? 'Попадание' : 'Промах'}"
+                    th:class="${check.hitB() ? 'hit' : 'miss'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
     <a th:href="@{/lab4/compare}">Новое сравнение</a>
 </section>
 
@@ -62,6 +109,6 @@
 
     <button type="submit">Сравнить</button>
 </form>
-
+</main>
 </body>
 </html>
