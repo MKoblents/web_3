@@ -2,50 +2,72 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${pageTitle}">Отчеты</title>
+    <link rel="stylesheet" th:href="@{/resources/css/styles.css}">
+    <script defer th:src="@{/resources/js/local-time.js}"></script>
     <script defer th:src="@{/resources/js/lab4-reports.js}"></script>
 </head>
 <body>
-    <h1 th:text="${pageTitle}">Отчеты</h1>
-    <p th:text="${user}"></p>
-    <a th:href="@{/check.xhtml}">Вернуться к проверке точек</a>
-    <a th:href="@{/lab4/compare}">Сравнить версии</a>
+<div th:replace="~{lab4/header :: header}"></div>
+<main class="page-width main-content lab4-content">
+    <div class="lab4-toolbar page-heading">
+        <div>
+            <p class="eyebrow">Сравнение областей</p>
+            <h2 th:text="${pageTitle}">Отчеты</h2>
+        </div>
+        <a class="button button-primary" th:href="@{/lab4/compare}">Сравнить версии</a>
+    </div>
 
-    <dl th:with="totals=${reportsPage.totals()}">
-        <dt>Исследовано точек</dt>
-        <dd th:text="${totals.checkedPoints()}"></dd>
-        <dt>Промах → попадание</dt>
-        <dd th:text="${totals.gainedHits()}"></dd>
-        <dt>Попадание → промах</dt>
-        <dd th:text="${totals.lostHits()}"></dd>
-        <dt>Последняя очистка</dt>
-        <dd th:text="${reportsPage.lastClearedAt() ?: 'Еще не очищались'}"></dd>
-    </dl>
+    <section class="card lab4-card" aria-labelledby="reportTotalsTitle">
+        <h3 id="reportTotalsTitle">Статистика по отчетам</h3>
+        <dl class="lab4-metrics" th:with="totals=${reportsPage.totals()}">
+            <div><dt>Исследовано точек</dt><dd th:text="${totals.checkedPoints()}"></dd></div>
+            <div class="lab4-positive"><dt>Промах → попадание</dt><dd th:text="${totals.gainedHits()}"></dd></div>
+            <div class="lab4-negative"><dt>Попадание → промах</dt><dd th:text="${totals.lostHits()}"></dd></div>
+        </dl>
+    </section>
 
-    <p th:if="${reportsPage.reports().isEmpty()}">Нет сохраненных отчетов.</p>
-    <table th:unless="${reportsPage.reports().isEmpty()}">
+    <section class="card lab4-card" aria-labelledby="savedReportsTitle">
+    <div class="lab4-toolbar">
+        <div>
+            <h3 id="savedReportsTitle">Сохраненные отчеты</h3>
+            <p class="muted" th:text="|Пользователь: ${user}|"></p>
+        </div>
+        <button type="button" class="lab4-danger" id="clearButton" aria-haspopup="dialog">Очистить мои отчеты</button>
+    </div>
+    <p class="muted" th:with="cleared=${reportsPage.lastClearedAt()}">
+        Последняя очистка:
+        <time th:if="${cleared != null}" class="local-time" th:attr="datetime=${cleared}" th:text="${cleared}"></time>
+        <span th:unless="${cleared != null}">Еще не очищались</span>
+    </p>
+    <p class="empty-note" th:if="${reportsPage.reports().isEmpty()}">Нет сохраненных отчетов.</p>
+    <div class="table-scroll" th:unless="${reportsPage.reports().isEmpty()}">
+    <table class="history-table" aria-labelledby="savedReportsTitle">
         <thead>
-        <tr><th>Версия A</th><th>Версия B</th><th>R</th><th>Дата запуска</th><th>Отчет</th></tr>
+        <tr><th scope="col">Версия A</th><th scope="col">Версия B</th><th scope="col">R</th><th scope="col">Дата запуска</th><th scope="col">Отчет</th></tr>
         </thead>
         <tbody>
         <tr th:each="item : ${reportsPage.reports()}">
             <td th:text="${item.versionA()}"></td>
             <td th:text="${item.versionB()}"></td>
             <td th:text="${item.r()}"></td>
-            <td th:text="${item.createdAt()}"></td>
+            <td><time class="local-time" th:attr="datetime=${item.createdAt()}" th:text="${item.createdAt()}"></time></td>
             <td><a th:href="@{/lab4/reports/{id}(id=${item.id()})}">Открыть отчет</a></td>
         </tr>
         </tbody>
     </table>
-    <button type="button" id="clearButton" aria-haspopup="dialog">Очистить мои отчеты</button>
-    <dialog id="clearReportsDialog" aria-labelledby="clearReportsTitle" aria-describedby="clearReportsDescription">
+    </div>
+    </section>
+    <dialog id="clearReportsDialog" class="lab4-dialog" aria-labelledby="clearReportsTitle" aria-describedby="clearReportsDescription">
         <h2 id="clearReportsTitle">Очистить мои отчеты?</h2>
         <p id="clearReportsDescription">Все ваши отчеты о сравнениях будут удалены. Это действие нельзя отменить.</p>
         <form method="post" th:action="@{/lab4/reports/clear}">
             <input type="hidden" name="csrfToken" th:value="${csrfToken}">
             <button type="button" id="cancelClearButton" autofocus>Отмена</button>
-            <button type="submit">Очистить</button>
+            <button type="submit" class="lab4-danger">Очистить</button>
         </form>
     </dialog>
+</main>
 </body>
 </html>

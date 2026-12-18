@@ -12,7 +12,7 @@ import java.util.List;
 @ApplicationScoped
 public class ComparisonPlotBuilder {
 
-    private static final int HALF_WIDTH = 320;
+    private static final int HALF_WIDTH = 210;
     private static final int HALF_HEIGHT = 210;
     private static final int PADDING = 32;
 

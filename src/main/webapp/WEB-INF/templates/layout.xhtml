@@ -27,21 +27,21 @@
 
         <h:link outcome="/index" value="Главная"/>
 
-        <h:link outcome="/check"
-                value="Проверка точек"
-                rendered="#{currentUserBean.authenticated}"/>
+        <h:link outcome="/check" value="Проверка точек"/>
 
         <h:link outcome="/admin"
                 value="Управление областями"
                 rendered="#{currentUserBean.admin}"/>
 
+        <h:outputLink value="#{request.contextPath}/lab4/reports">
+            Отчеты
+        </h:outputLink>
+        <h:outputLink value="#{request.contextPath}/lab4/compare">
+            Сравнение версий
+        </h:outputLink>
         <h:link outcome="/login"
                 value="Войти"
                 rendered="#{not currentUserBean.authenticated}"/>
-        <h:outputLink value="#{request.contextPath}/lab4/reports"
-                      rendered="#{currentUserBean.authenticated}">
-            Reports
-        </h:outputLink>
 
         <h:panelGroup rendered="#{currentUserBean.authenticated}"
                       styleClass="user-navigation">

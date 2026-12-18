@@ -1,0 +1,23 @@
+<div class="site-top" xmlns:th="http://www.thymeleaf.org" th:fragment="header">
+    <header class="site-header page-width">
+        <div>
+            <p class="eyebrow">Веб-программирование</p>
+            <h1>Лабораторная работа №4</h1>
+        </div>
+        <div class="student-details">
+            <p>Кобленц Мария Алексеевна</p>
+            <div class="student-tags">
+                <span>Группа: P3206</span>
+                <span>Вариант: 666666</span>
+            </div>
+        </div>
+    </header>
+    <nav class="navigation page-width" aria-label="Основная навигация">
+        <a th:href="@{/index.xhtml}">Главная</a>
+        <a th:href="@{/check.xhtml}">Проверка точек</a>
+        <a th:if="${session.authenticatedUser != null and session.authenticatedUser.isAdmin()}"
+           th:href="@{/admin.xhtml}">Управление областями</a>
+        <a th:href="@{/lab4/reports}">Отчеты</a>
+        <a th:href="@{/lab4/compare}">Сравнение версий</a>
+    </nav>
+</div>

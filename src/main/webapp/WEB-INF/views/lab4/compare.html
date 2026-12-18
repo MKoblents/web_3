@@ -5,75 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${pageTitle}">Сравнение версий</title>
     <link rel="stylesheet" th:href="@{/resources/css/styles.css}">
+    <script defer th:src="@{/resources/js/local-time.js}"></script>
+    <script defer th:src="@{/resources/js/lab4-compare.js}"></script>
 </head>
 <body>
-<div class="site-top">
-    <header class="site-header page-width">
-        <div>
-            <p class="eyebrow">Веб-программирование</p>
-            <h1>Лабораторная работа №4</h1>
-        </div>
-        <div class="student-details">
-            <p>Кобленц Мария Алексеевна</p>
-            <div class="student-tags">
-                <span>Группа: P3206</span>
-                <span>Вариант: 666666</span>
-            </div>
-        </div>
-    </header>
-    <nav class="navigation page-width" aria-label="Основная навигация">
-        <a th:href="@{/lab4/reports}">К отчетам</a>
-    </nav>
+<div th:replace="~{lab4/header :: header}"></div>
+
+<main class="page-width main-content lab4-content">
+<div class="lab4-toolbar page-heading">
+    <div>
+        <p class="eyebrow">Сравнение областей</p>
+        <h2 th:text="${pageTitle}"></h2>
+    </div>
+    <a class="button button-primary" th:if="${report != null}" th:href="@{/lab4/compare}">Новое сравнение</a>
 </div>
 
-<main class="page-width main-content">
-<h2 class="page-heading" th:text="${pageTitle}"></h2>
+<section class="card lab4-card" th:if="${report != null}" th:with="summary=${report.summary()}, result=${report.result()}">
+    <div class="lab4-comparison-layout">
+    <section class="lab4-comparison-summary" aria-labelledby="comparisonSummaryTitle">
+        <h3 id="comparisonSummaryTitle">Итоги сравнения</h3>
+        <dl class="lab4-metadata">
+            <div><dt>Версия A</dt><dd th:text="|№${summary.versionA()}|"></dd></div>
+            <div><dt>Версия B</dt><dd th:text="|№${summary.versionB()}|"></dd></div>
+            <div><dt>Радиус R</dt><dd th:text="${summary.r()}"></dd></div>
+            <div>
+                <dt>Дата запуска</dt>
+                <dd><time class="local-time" th:attr="datetime=${summary.createdAt()}" th:text="${summary.createdAt()}"></time></dd>
+            </div>
+        </dl>
+        <dl class="lab4-metrics">
+            <div><dt>Попадание в обе версии</dt><dd th:text="${result.bothHit()}"></dd></div>
+            <div><dt>Промах в обеих версиях</dt><dd th:text="${result.bothMiss()}"></dd></div>
+            <div class="lab4-positive"><dt>Промах → попадание</dt><dd th:text="${result.gainedHits()}"></dd></div>
+            <div class="lab4-negative"><dt>Попадание → промах</dt><dd th:text="${result.lostHits()}"></dd></div>
+        </dl>
+    </section>
 
-<section th:if="${report != null}" th:with="summary=${report.summary()}, result=${report.result()}">
-    <dl>
-        <dt>Версия A</dt>
-        <dd th:text="${summary.versionA()}"></dd>
-        <dt>Версия B</dt>
-        <dd th:text="${summary.versionB()}"></dd>
-        <dt>R</dt>
-        <dd th:text="${summary.r()}"></dd>
-        <dt>Дата запуска</dt>
-        <dd th:text="${summary.createdAt()}"></dd>
-        <dt>Попадание в обе версии</dt>
-        <dd th:text="${result.bothHit()}"></dd>
-        <dt>Промах в обеих версиях</dt>
-        <dd th:text="${result.bothMiss()}"></dd>
-        <dt>Промах → попадание</dt>
-        <dd th:text="${result.gainedHits()}"></dd>
-        <dt>Попадание → промах</dt>
-        <dd th:text="${result.lostHits()}"></dd>
-    </dl>
-
-    <figure class="comparison-plot" th:with="plot=${report.plot()}">
+    <section class="lab4-comparison-map" aria-labelledby="comparisonMapTitle">
+    <h3 id="comparisonMapTitle">Координатная плоскость</h3>
+    <figure class="comparison-plot" th:with="plot=${report.plot()},xTicks=${plot.ticks(plot.halfWidth())},yTicks=${plot.ticks(plot.halfHeight())}">
         <figcaption>
             <span class="comparison-plot-label comparison-plot-label-a" th:text="|Версия A: №${summary.versionA()}|"></span>
             <span class="comparison-plot-label comparison-plot-label-b" th:text="|Версия B: №${summary.versionB()}|"></span>
+            <th:block th:unless="${result.changedPoints().isEmpty()}">
+                <span class="comparison-point-key comparison-point-key-gained">Промах → попадание</span>
+                <span class="comparison-point-key comparison-point-key-lost">Попадание → промах</span>
+            </th:block>
         </figcaption>
         <svg xmlns="http://www.w3.org/2000/svg" th:attr="viewBox=${plot.viewBox()}" role="img"
              aria-labelledby="comparisonPlotTitle comparisonPlotDescription">
             <title id="comparisonPlotTitle">Сравнение контуров областей</title>
-            <desc id="comparisonPlotDescription">На общих осях X и Y версия A показана сплошной линией, версия B — пунктирной.</desc>
-            <g class="comparison-plot-axes">
-                <line th:attr="x1=${14 - plot.halfWidth()}, x2=${plot.halfWidth() - 24}" y1="0" y2="0"/>
-                <line x1="0" x2="0" th:attr="y1=${24 - plot.halfHeight()}, y2=${plot.halfHeight() - 14}"/>
+            <desc id="comparisonPlotDescription">Версия A показана сплошной линией, версия B — пунктирной.
+                Круги обозначают новые попадания, квадраты — исчезнувшие. Координаты доступны в таблице под графиком.</desc>
+            <g class="comparison-plot-grid">
+                <line th:each="tick : ${xTicks}"
+                      th:attr="x1=${tick.position()},x2=${tick.position()},y1=${18 - plot.halfHeight()},y2=${plot.halfHeight() - 18}"/>
+                <line th:each="tick : ${yTicks}"
+                      th:attr="x1=${18 - plot.halfWidth()},x2=${plot.halfWidth() - 18},y1=${-tick.position()},y2=${-tick.position()}"/>
             </g>
-            <text th:attr="x=${plot.halfWidth() - 19}" y="5">X</text>
-            <text x="0" th:attr="y=${18 - plot.halfHeight()}" text-anchor="middle">Y</text>
-            <text x="-8" y="16" text-anchor="end">0</text>
             <path class="comparison-contour-a" th:attr="d=${plot.pathA()}"/>
             <path class="comparison-contour-b" th:attr="d=${plot.pathB()}"/>
+            <g class="graph-axes" th:with="right=${plot.halfWidth() - 18},top=${18 - plot.halfHeight()}">
+                <line th:attr="x1=${-right},x2=${right}" y1="0" y2="0"/>
+                <line x1="0" x2="0" th:attr="y1=${top},y2=${-top}"/>
+                <path th:attr="d=|M ${right - 7} -5 L ${right} 0 L ${right - 7} 5|"/>
+                <path th:attr="d=|M -5 ${top + 7} L 0 ${top} L 5 ${top + 7}|"/>
+            </g>
+            <g class="comparison-plot-labels">
+                <text th:each="tick : ${xTicks}" th:attr="x=${tick.position()}" y="16"
+                      text-anchor="middle" th:text="${tick.label()}"></text>
+                <text th:each="tick : ${yTicks}" x="-9" th:attr="y=${4 - tick.position()}"
+                      text-anchor="end" th:text="${tick.label()}"></text>
+                <text th:attr="x=${plot.halfWidth() - 21}" y="-10">X</text>
+                <text x="10" th:attr="y=${23 - plot.halfHeight()}">Y</text>
+                <text x="-9" y="16" text-anchor="end">0</text>
+            </g>
+            <g aria-hidden="true">
+                <g th:each="check, pointStatus : ${result.changedPoints()}"
+                   class="comparison-point"
+                   th:classappend="${check.hitB() ? 'comparison-point-gained' : 'comparison-point-lost'}"
+                   th:attr="id=|comparison-point-${pointStatus.index}|,transform=|translate(${plot.svgX(check.point().x())} ${plot.svgY(check.point().y())})|">
+                    <circle class="comparison-point-ring" r="9"/>
+                    <circle th:if="${check.hitB()}" class="comparison-point-marker" r="5"/>
+                    <rect th:unless="${check.hitB()}" class="comparison-point-marker" x="-4" y="-4" width="8" height="8"/>
+                </g>
+            </g>
         </svg>
     </figure>
+    </section>
+    </div>
 
+    <section class="lab4-comparison-points" aria-labelledby="changedPointsTitle">
     <h3 id="changedPointsTitle">Изменившиеся точки</h3>
     <p th:if="${result.changedPoints().isEmpty()}">На исследованной сетке результаты не изменились.</p>
-    <div class="table-scroll" th:unless="${result.changedPoints().isEmpty()}">
-        <table class="history-table" aria-labelledby="changedPointsTitle">
+    <p class="muted" th:unless="${result.changedPoints().isEmpty()}">Выбери строку, чтобы подсветить точку на графике.</p>
+    <div class="table-scroll bounded-table lab4-points-scroll" role="region" aria-labelledby="changedPointsTitle"
+         tabindex="0" th:unless="${result.changedPoints().isEmpty()}">
+        <table id="comparisonPoints" class="history-table" aria-labelledby="changedPointsTitle">
             <thead>
             <tr>
                 <th scope="col">X</th>
@@ -83,9 +111,15 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="check : ${result.changedPoints()}">
-                <td th:text="${#numbers.formatDecimal(check.point().x(), 1, 1)}"></td>
-                <td th:text="${#numbers.formatDecimal(check.point().y(), 1, 0)}"></td>
+            <tr th:each="check, pointStatus : ${result.changedPoints()}"
+                th:with="x=${#numbers.formatDecimal(check.point().x(), 1, 1)},y=${#numbers.formatDecimal(check.point().y(), 1, 0)}"
+                th:attr="data-point-id=|comparison-point-${pointStatus.index}|">
+                <td>
+                    <button class="comparison-point-button" type="button" aria-pressed="false"
+                            th:attr="aria-label=|Подсветить точку X ${x}, Y ${y}|"
+                            th:text="${x}"></button>
+                </td>
+                <td th:text="${y}"></td>
                 <td th:text="${check.hitA() ? 'Попадание' : 'Промах'}"
                     th:class="${check.hitA() ? 'hit' : 'miss'}"></td>
                 <td th:text="${check.hitB() ? 'Попадание' : 'Промах'}"
@@ -95,40 +129,58 @@
         </table>
     </div>
 
-    <a th:href="@{/lab4/compare}">Новое сравнение</a>
+    </section>
 </section>
 
-<form th:if="${comparisonForm != null}" method="post" th:action="@{/lab4/compare}" th:object="${comparisonForm}">
+<form id="comparisonForm" class="card lab4-card lab4-comparison-form" th:if="${comparisonForm != null}"
+      method="post" th:action="@{/lab4/compare}" th:object="${comparisonForm}">
     <input type="hidden" name="csrfToken" th:value="${csrfToken}">
 
-    <label for="areaAId">Версия A</label>
-    <select th:field="*{areaAId}">
-        <option value="">Выберите версию</option>
-        <option th:each="version : ${publishedVersions}"
-                th:value="${version.id()}"
-                th:text="${version.versionNumber()}"></option>
-    </select>
-    <p th:errors="*{areaAId}"></p>
+    <div class="lab4-version-previews">
+        <section class="lab4-version-preview" th:each="side : ${ {'A', 'B'} }"
+                 th:with="field=${side == 'A' ? 'areaAId' : 'areaBId'}" data-version-preview>
+            <h3 th:text="|Область ${side}|"></h3>
+            <figure class="comparison-plot">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-210 -210 420 420"
+                     role="img" th:attr="aria-label=|Предпросмотр области ${side}|">
+                    <g class="comparison-plot-grid" data-preview-grid></g>
+                    <path th:class="${side == 'A' ? 'comparison-contour-a' : 'comparison-contour-b'}"
+                          d="M 0 0 L 0 -0.5 1 -0.5 1 0 0.5 0 A 0.5 0.5 0 0 1 0 0.5 L -0.5 0 Z"
+                          vector-effect="non-scaling-stroke" data-preview-shape visibility="hidden"/>
+                    <g class="graph-axes">
+                        <path d="M -192 0 H 192 M 0 192 V -192 M 185 -5 L 192 0 L 185 5 M -5 -185 L 0 -192 L 5 -185"/>
+                    </g>
+                    <g class="comparison-plot-labels">
+                        <g data-preview-labels></g>
+                        <text x="189" y="-10">X</text>
+                        <text x="10" y="-187">Y</text>
+                        <text x="-9" y="16" text-anchor="end">0</text>
+                    </g>
+                </svg>
+            </figure>
+            <label th:for="${field}" th:text="|Версия ${side}|"></label>
+            <select th:field="*{__${field}__}">
+                <option value="">Выберите версию</option>
+                <option th:each="version : ${publishedVersions}"
+                        th:value="${version.id()}" th:text="${version.versionNumber()}"
+                        th:attr="data-dx=${version.dx()},data-dy=${version.dy()},data-angle=${version.angle()}"></option>
+            </select>
+            <p class="field-error" th:errors="*{__${field}__}"></p>
+        </section>
+    </div>
 
-    <label for="areaBId">Версия B</label>
-    <select th:field="*{areaBId}">
-        <option value="">Выберите версию</option>
-        <option th:each="version : ${publishedVersions}"
-                th:value="${version.id()}"
-                th:text="${version.versionNumber()}"></option>
-    </select>
-    <p th:errors="*{areaBId}"></p>
-
-    <label for="r">R</label>
-    <select th:field="*{r}">
-        <option value="">Выберите R</option>
-        <option th:each="value : ${allowedRValues}"
-                th:value="${value}"
-                th:text="${value}"></option>
-    </select>
-    <p th:errors="*{r}"></p>
-
-    <button type="submit">Сравнить</button>
+    <div class="lab4-comparison-actions">
+        <div>
+            <label for="r">Радиус R для обеих областей</label>
+            <select th:field="*{r}">
+                <option value="">Выберите R</option>
+                <option th:each="value : ${allowedRValues}" th:value="${value}" th:text="${value}"></option>
+            </select>
+            <p class="field-error" th:errors="*{r}"></p>
+        </div>
+        <button type="submit" class="button-primary" th:disabled="${publishedVersions.size() < 2}">Сравнить</button>
+    </div>
+    <p class="muted" th:if="${publishedVersions.size() < 2}">Для сравнения нужны две опубликованные версии.</p>
 </form>
 </main>
 </body>

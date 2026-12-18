@@ -43,8 +43,17 @@ public class CompareController {
 
     @GetMapping("/compare")
     public String showCompare(Model model, HttpServletRequest request) {
-        model.addAttribute("comparisonForm", new ComparisonForm());
-        populateFormOptions(model, request, publishedAreaCatalog.getPublishedAreas());
+        List<AreaVersionDto> publishedVersions = publishedAreaCatalog.getPublishedAreas();
+        ComparisonForm form = new ComparisonForm();
+        if (!publishedVersions.isEmpty()) {
+            form.setAreaAId(publishedVersions.get(0).id());
+        }
+        if (publishedVersions.size() >= 2) {
+            form.setAreaBId(publishedVersions.get(1).id());
+        }
+        form.setR(CoordinateRules.R_VALUES.get(0));
+        model.addAttribute("comparisonForm", form);
+        populateFormOptions(model, request, publishedVersions);
         return COMPARISON_VIEW;
     }
 
