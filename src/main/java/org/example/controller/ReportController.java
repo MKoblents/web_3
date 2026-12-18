@@ -2,6 +2,7 @@ package org.example.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.dto.AuthenticatedUser;
+import org.example.repository.ComparisonReportCleaner;
 import org.example.service.CsrfService;
 import org.example.service.SessionService;
 import org.springframework.http.HttpStatus;
@@ -18,10 +19,12 @@ public class ReportController {
 
     private final SessionService sessionService;
     private final CsrfService csrfService;
+    private final ComparisonReportCleaner comparisonReportCleaner;
 
-    public ReportController(SessionService sessionService, CsrfService csrfService) {
+    public ReportController(SessionService sessionService, CsrfService csrfService, ComparisonReportCleaner comparisonReportCleaner) {
         this.sessionService = sessionService;
         this.csrfService = csrfService;
+        this.comparisonReportCleaner = comparisonReportCleaner;
     }
 
     @GetMapping("/reports")
@@ -39,7 +42,8 @@ public class ReportController {
     }
 
     @PostMapping("/reports/clear")
-    public RedirectView clearReports() {
+    public RedirectView clearReports(HttpServletRequest request) {
+        comparisonReportCleaner.clearReports(getUser(request).id());
         var view = new RedirectView("/lab4/reports", true);
         view.setStatusCode(HttpStatus.SEE_OTHER);
         return view;

@@ -1,6 +1,7 @@
 package org.example.config;
 
 import jakarta.enterprise.inject.spi.CDI;
+import org.example.repository.ComparisonReportCleaner;
 import org.example.service.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -57,5 +58,11 @@ public class MVCConfig {
     public ComparisonReportCreator comparisonReportCreator(){
         ComparisonReportService service = CDI.current().select(ComparisonReportService.class).get();
         return  service::createReport;
+    }
+
+    @Bean
+    public ComparisonReportCleaner comparisonReportCleaner(){
+        ComparisonReportService service = CDI.current().select(ComparisonReportService.class).get();
+        return  service::clearReports;
     }
 }

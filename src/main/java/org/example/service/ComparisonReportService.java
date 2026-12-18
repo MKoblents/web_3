@@ -5,11 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.example.dto.ComparisonResult;
 import org.example.dto.TwiceCheckedPoint;
-import org.example.entity.AreaStatus;
-import org.example.entity.AreaVersion;
-import org.example.entity.ComparisonChangedPoint;
-import org.example.entity.ComparisonReport;
-import org.example.entity.User;
+import org.example.entity.*;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.ComparisonReportRepository;
 import org.example.repository.UserRepository;
@@ -86,5 +82,23 @@ public class ComparisonReportService {
             throw new IllegalArgumentException("Area is not published");
         }
         return area;
+    }
+
+    @Transactional
+    public void clearReports(Long userId) {
+        if (userId == null){
+            throw new IllegalArgumentException("User not found");
+        }
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        comparisonReportRepository.deleteByUserId(userId);
+
+        Instant clearedAt = Instant.now();
+        comparisonReportRepository.findCleanupByUserId(userId)
+                .ifPresentOrElse(
+                        cleanup -> cleanup.markClearedAt(clearedAt),
+                        () -> comparisonReportRepository.saveCleanup(
+                                new ComparisonReportCleanup(userId, clearedAt)
+                        )
+                );
     }
 }

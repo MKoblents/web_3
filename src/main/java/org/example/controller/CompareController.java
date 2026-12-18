@@ -3,9 +3,12 @@ package org.example.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.example.dto.AreaVersionDto;
+import org.example.dto.AuthenticatedUser;
 import org.example.models.ComparisonForm;
+import org.example.service.ComparisonReportCreator;
 import org.example.service.CsrfService;
 import org.example.service.PublishedAreaCatalog;
+import org.example.service.SessionService;
 import org.example.validation.CoordinateRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -14,6 +17,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -26,10 +30,15 @@ public class CompareController {
 
     private final CsrfService csrfService;
     private final PublishedAreaCatalog publishedAreaCatalog;
+    private final ComparisonReportCreator comparisonReportCreator;
+    private final SessionService sessionService;
 
-    public CompareController(CsrfService csrfService, PublishedAreaCatalog publishedAreaCatalog) {
+    public CompareController(CsrfService csrfService, PublishedAreaCatalog publishedAreaCatalog,
+                             ComparisonReportCreator comparisonReportCreator, SessionService sessionService) {
         this.csrfService = csrfService;
         this.publishedAreaCatalog = publishedAreaCatalog;
+        this.sessionService=sessionService;
+        this.comparisonReportCreator=comparisonReportCreator;
     }
 
     @GetMapping("/compare")
@@ -59,6 +68,10 @@ public class CompareController {
             populateFormOptions(model, request, publishedVersions);
             return new ModelAndView(COMPARISON_VIEW, model.asMap());
         }
+        AuthenticatedUser user = sessionService.getCurrentUser(request)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Требуется вход"));
+
+        comparisonReportCreator.createReport(user.id(), form.getAreaAId(), form.getAreaBId(), form.getR());
 
         var view = new RedirectView("/lab4/compare", true);
         view.setStatusCode(HttpStatus.SEE_OTHER);
