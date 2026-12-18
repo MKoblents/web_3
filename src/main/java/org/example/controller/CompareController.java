@@ -1,36 +1,83 @@
 package org.example.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.example.dto.AreaVersionDto;
+import org.example.models.ComparisonForm;
 import org.example.service.CsrfService;
+import org.example.service.PublishedAreaCatalog;
 import org.example.validation.CoordinateRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
+
+import java.util.List;
 
 @Controller
 public class CompareController {
 
-    private final CsrfService csrfService;
+    private static final String COMPARISON_VIEW = "lab4/compare";
 
-    public CompareController(CsrfService csrfService) {
+    private final CsrfService csrfService;
+    private final PublishedAreaCatalog publishedAreaCatalog;
+
+    public CompareController(CsrfService csrfService, PublishedAreaCatalog publishedAreaCatalog) {
         this.csrfService = csrfService;
+        this.publishedAreaCatalog = publishedAreaCatalog;
     }
 
     @GetMapping("/compare")
     public String showCompare(Model model, HttpServletRequest request) {
-        model.addAttribute("pageTitle", "compare");
-        model.addAttribute("csrfToken", csrfService.getToken(request.getSession(false)));
-        model.addAttribute("R", CoordinateRules.R_VALUES);
-        return "lab4/compare";
+        model.addAttribute("comparisonForm", new ComparisonForm());
+        populateFormOptions(model, request, publishedAreaCatalog.getPublishedAreas());
+        return COMPARISON_VIEW;
     }
 
     @PostMapping("/compare")
-    public RedirectView compare() {
+    public ModelAndView compare(
+            @Valid @ModelAttribute("comparisonForm") ComparisonForm form,
+            BindingResult errors,
+            Model model,
+            HttpServletRequest request
+    ) {
+        List<AreaVersionDto> publishedVersions = publishedAreaCatalog.getPublishedAreas();
+        validatePublishedVersion("areaAId", form.getAreaAId(), publishedVersions, errors);
+        validatePublishedVersion("areaBId", form.getAreaBId(), publishedVersions, errors);
+
+        if (!errors.hasFieldErrors("areaAId") && !errors.hasFieldErrors("areaBId")
+                && form.getAreaAId().equals(form.getAreaBId())) {
+            errors.rejectValue("areaBId", "sameVersion", "Выберите разные версии");
+        }
+
+        if (errors.hasErrors()) {
+            populateFormOptions(model, request, publishedVersions);
+            return new ModelAndView(COMPARISON_VIEW, model.asMap());
+        }
+
         var view = new RedirectView("/lab4/compare", true);
         view.setStatusCode(HttpStatus.SEE_OTHER);
-        return view;
+        view.setExposeModelAttributes(false);
+        return new ModelAndView(view);
+    }
+
+    private void populateFormOptions(Model model, HttpServletRequest request, List<AreaVersionDto> publishedVersions) {
+        model.addAttribute("pageTitle", "Сравнение версий");
+        model.addAttribute("csrfToken", csrfService.getToken(request.getSession(false)));
+        model.addAttribute("publishedVersions", publishedVersions);
+        model.addAttribute("allowedRValues", CoordinateRules.R_VALUES);
+    }
+
+    private void validatePublishedVersion(
+            String field, Long id, List<AreaVersionDto> publishedVersions, BindingResult errors
+    ) {
+        if (!errors.hasFieldErrors(field) && publishedVersions.stream().noneMatch(version -> version.id().equals(id))) {
+            errors.rejectValue(field, "notPublished", "Выберите опубликованную версию");
+        }
     }
 }

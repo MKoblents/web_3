@@ -2,22 +2,42 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title th:text="${pageTitle}">Сравнение версий</title>
 </head>
 <body>
 <h1 th:text="${pageTitle}"></h1>
-<a th:href="@{/lab4/reports}">reports</a>
+<a th:href="@{/lab4/reports}">К отчетам</a>
 
-<form method="post" th:action="@{/lab4/compare}">
+<form method="post" th:action="@{/lab4/compare}" th:object="${comparisonForm}">
     <input type="hidden" name="csrfToken" th:value="${csrfToken}">
-    <label for="R">R</label>
-    <select id="R" name="R">
-        <option th:each="item : ${R}"
-                th:value="${item}"
-                th:text="${item}">
 
-        </option>
+    <label for="areaAId">Версия A</label>
+    <select th:field="*{areaAId}">
+        <option value="">Выберите версию</option>
+        <option th:each="version : ${publishedVersions}"
+                th:value="${version.id()}"
+                th:text="${version.versionNumber()}"></option>
     </select>
+    <p th:errors="*{areaAId}"></p>
+
+    <label for="areaBId">Версия B</label>
+    <select th:field="*{areaBId}">
+        <option value="">Выберите версию</option>
+        <option th:each="version : ${publishedVersions}"
+                th:value="${version.id()}"
+                th:text="${version.versionNumber()}"></option>
+    </select>
+    <p th:errors="*{areaBId}"></p>
+
+    <label for="r">R</label>
+    <select th:field="*{r}">
+        <option value="">Выберите R</option>
+        <option th:each="value : ${allowedRValues}"
+                th:value="${value}"
+                th:text="${value}"></option>
+    </select>
+    <p th:errors="*{r}"></p>
+
     <button type="submit">Сравнить</button>
 </form>
 
