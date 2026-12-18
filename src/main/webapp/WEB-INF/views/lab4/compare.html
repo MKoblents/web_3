@@ -10,6 +10,14 @@
 
 <form method="post" th:action="@{/lab4/compare}">
     <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+    <label for="R">R</label>
+    <select id="R" name="R">
+        <option th:each="item : ${R}"
+                th:value="${item}"
+                th:text="${item}">
+
+        </option>
+    </select>
     <button type="submit">Сравнить</button>
 </form>
 
