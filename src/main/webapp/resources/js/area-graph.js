@@ -98,66 +98,31 @@ function drawGrid() {
 }
 
 function getSelectedRadius() {
-    const button = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
-
-    return button ? Number(button.value) : NaN;
+    const radio = document.querySelector("#checkForm .radius-options input:checked");
+    return radio ? Number(radio.value) : NaN;
 }
 
 function drawArea() {
     const r = getDisplayedRadius();
     const rules = getCoordinateRules();
+    const outline = document.getElementById("areaOutline");
 
     if (!rules.rValues.includes(r)) {
+        outline.setAttribute("visibility", "hidden");
         return;
     }
 
-    const radius = r * SCALE / 2;
-
-    const rectangle = document.getElementById("areaRectangle");
-    const triangle = document.getElementById("areaTriangle");
-    const circle = document.getElementById("areaCircle");
-
-    rectangle.setAttribute("x", CENTER_X);
-    rectangle.setAttribute("y", CENTER_Y - radius);
-    rectangle.setAttribute("width", r * SCALE);
-    rectangle.setAttribute("height", radius);
-
-    triangle.setAttribute("points", [
-        `${CENTER_X - radius},${CENTER_Y}`,
-        `${CENTER_X},${CENTER_Y}`,
-        `${CENTER_X},${CENTER_Y + radius}`
-    ].join(" "));
-
-    circle.setAttribute("d", [
-        `M ${CENTER_X} ${CENTER_Y}`,
-        `L ${CENTER_X + radius} ${CENTER_Y}`,
-        `A ${radius} ${radius} 0 0 1 ${CENTER_X} ${CENTER_Y + radius}`,
-        "Z"
-    ].join(" "));
+    outline.removeAttribute("visibility");
+    outline.setAttribute("transform", `translate(${CENTER_X} ${CENTER_Y}) scale(${r * SCALE})`);
     applyAreaTransform();
 }
 
-function nearestAllowedY(y, values) {
+function nearestAllowedX(x, values) {
     return values.reduce((nearest, current) => {
-        return Math.abs(current - y) < Math.abs(nearest - y)
+        return Math.abs(current - x) < Math.abs(nearest - x)
             ? current
             : nearest;
     });
-}
-
-function setSelectedY(y) {
-    const selector = document.querySelector("#checkForm .y-selector");
-    const checkboxes = selector.querySelectorAll(".y-checkbox");
-
-    for (const checkbox of checkboxes) {
-        if (Number(checkbox.value) === y) {
-            checkbox.checked = true;
-            selectY(checkbox);
-            return;
-        }
-    }
 }
 
 function handleGraphClick(event) {
@@ -198,17 +163,16 @@ function handleGraphClick(event) {
     const rawX = toMathX(local.x);
     const rawY = toMathY(local.y);
 
-    if (rawX < rules.minX || rawX > rules.maxX) {
-        error.textContent = "X находится вне допустимого диапазона";
+    if (rawY <= rules.minY || rawY >= rules.maxY) {
+        error.textContent = `Y должен быть строго между ${rules.minY} и ${rules.maxY}`;
         return;
     }
 
-    const x = Number(rawX.toFixed(3));
-    const y = nearestAllowedY(rawY, rules.yValues);
-
-    document.getElementById("checkForm:x").value = x;
-
-    setSelectedY(y);
+    const x = nearestAllowedX(rawX, rules.xValues);
+    const roundedY = Number(rawY.toFixed(6));
+    setSelectedX(x);
+    document.getElementById("checkForm:y").value =
+        roundedY > rules.minY && roundedY < rules.maxY ? roundedY : rawY;
 
     submit.click();
 }
@@ -232,11 +196,9 @@ function drawCheckedPoint() {
     }
 
     const transform = getCurrentAreaTransform();
-    const radiusButton = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
+    const radius = getSelectedRadius();
 
-    if (!transform || !radiusButton) {
+    if (!transform || !Number.isFinite(radius)) {
         return;
     }
 
@@ -244,7 +206,7 @@ function drawCheckedPoint() {
         return;
     }
 
-    if (Number(result.dataset.r) !== Number(radiusButton.value)) {
+    if (Number(result.dataset.r) !== radius) {
         return;
     }
 
@@ -284,15 +246,11 @@ function drawHistoryPoints() {
     }
 
     const transform = getCurrentAreaTransform();
-    const radiusButton = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
+    const r = getSelectedRadius();
 
-    if (!transform || !radiusButton) {
+    if (!transform || !Number.isFinite(r)) {
         return;
     }
-
-    const r = Number(radiusButton.value);
 
     const points = document.querySelectorAll(
         "#historyData .history-point"
@@ -386,11 +344,7 @@ function getDisplayedRadius() {
         return Number(element.dataset.r);
     }
 
-    const button = document.querySelector(
-        "#checkForm .radius-button.selected"
-    );
-
-    return button ? Number(button.value) : NaN;
+    return getSelectedRadius();
 }
 function drawHistoricalPoint() {
     const marker = document.getElementById("checkedPoint");

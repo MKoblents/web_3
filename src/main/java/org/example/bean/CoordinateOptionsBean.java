@@ -3,6 +3,7 @@ package org.example.bean;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
+import org.example.logic.AreaOutline;
 import org.example.validation.CoordinateRules;
 
 import java.util.List;
@@ -12,24 +13,24 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class CoordinateOptionsBean {
 
-    public double getMinX() {
-        return CoordinateRules.MIN_X;
+    public double getMinY() {
+        return CoordinateRules.MIN_Y;
     }
 
-    public double getMaxX() {
-        return CoordinateRules.MAX_X;
+    public double getMaxY() {
+        return CoordinateRules.MAX_Y;
     }
 
-    public List<Double> getYValues() {
-        return CoordinateRules.Y_VALUES;
+    public List<Double> getXValues() {
+        return CoordinateRules.X_VALUES;
     }
 
     public List<Double> getRValues() {
         return CoordinateRules.R_VALUES;
     }
 
-    public String getAllowedYText() {
-        return CoordinateRules.Y_VALUES.stream()
+    public String getAllowedXText() {
+        return CoordinateRules.X_VALUES.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(","));
     }
@@ -38,5 +39,9 @@ public class CoordinateOptionsBean {
         return CoordinateRules.R_VALUES.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(","));
+    }
+
+    public String getAreaOutline() {
+        return AreaOutline.UNIT_SVG_PATH;
     }
 }

@@ -34,9 +34,9 @@
         </div>
 
         <div id="coordinateRules"
-             data-min-x="#{coordinateOptionsBean.minX}"
-             data-max-x="#{coordinateOptionsBean.maxX}"
-             data-y-values="#{coordinateOptionsBean.allowedYText}"
+             data-x-values="#{coordinateOptionsBean.allowedXText}"
+             data-min-y="#{coordinateOptionsBean.minY}"
+             data-max-y="#{coordinateOptionsBean.maxY}"
              data-r-values="#{coordinateOptionsBean.allowedRText}"
              hidden="hidden">
         </div>
@@ -110,55 +110,33 @@
                                   rendered="#{not checkBean.historyMode}">
                         <div class="point-fields">
 
-                            <h:outputLabel for="x" value="Координата X"/>
-
-                            <h:inputText id="x"
-                                         value="#{checkBean.x}"
-                                         required="true"
-                                         requiredMessage="Введите X"
-                                         converterMessage="X должен быть числом">
-
+                            <span class="field-label" id="xOptionsLabel">Координата X</span>
+                            <h:inputHidden id="x" value="#{checkBean.x}" required="true" requiredMessage="Выберите X">
                                 <f:attribute name="coordinateType" value="X"/>
+                                <f:converter converterId="jakarta.faces.Double"/>
                                 <f:validator validatorId="coordinateValidator"/>
-
-                            </h:inputText>
-
-                            <p class="field-hint">
-                                Допустимый диапазон: #{coordinateOptionsBean.minX} — #{coordinateOptionsBean.maxX}
-                            </p>
-                            <h:panelGroup layout="block">
-                                <span id="xClientError" class="field-error"></span>
-                                <h:message for="x" styleClass="field-error"/>
-                            </h:panelGroup>
-
-                            <span class="field-label">Координата Y</span>
-
-                            <components:ySelector id="y"
-                                                  value="#{checkBean.y}"
-                                                  options="#{coordinateOptionsBean.YValues}"
-                                                  required="true"
-                                                  requiredMessage="Выберите Y"/>
-
-                            <span class="field-label">Радиус R</span>
-
-                            <h:panelGroup id="radiusSelector" layout="block" styleClass="radius-options">
-
-                                <ui:repeat value="#{coordinateOptionsBean.RValues}" var="radius">
-
-                                    <h:commandButton value="#{radius}"
-                                                     action="#{checkBean.selectRadius(radius)}"
-                                                     styleClass="#{checkBean.r eq radius ? 'radius-button selected' : 'radius-button'}">
-
-                                        <f:ajax execute="@this"
-                                                render=":checkForm:radiusSelector"
-                                                onevent="handleRadiusAjax"
-                                                onerror="handleAjaxError"/>
-
-                                    </h:commandButton>
-
+                            </h:inputHidden>
+                            <div id="xOptions" class="x-options" role="group" aria-labelledby="xOptionsLabel">
+                                <ui:repeat value="#{coordinateOptionsBean.XValues}" var="option">
+                                    <button type="button" class="x-option" value="#{option}"
+                                            aria-pressed="false" onclick="setSelectedX(this.value)">#{option}</button>
                                 </ui:repeat>
+                            </div>
+                            <span id="xClientError" class="field-error" aria-live="polite"></span>
+                            <h:message for="x" styleClass="field-error"/>
 
-                            </h:panelGroup>
+                            <h:outputLabel for="y" value="Координата Y"/>
+                            <h:inputText id="y" value="#{checkBean.y}" required="true"
+                                         requiredMessage="Введите Y" converterMessage="Y должен быть числом">
+                                <f:attribute name="coordinateType" value="Y"/>
+                                <f:validator validatorId="coordinateValidator"/>
+                            </h:inputText>
+                            <p class="field-hint">Допустимый интервал: −5 &lt; Y &lt; 3</p>
+                            <span id="yClientError" class="field-error" aria-live="polite"></span>
+                            <h:message for="y" styleClass="field-error"/>
+
+                            <components:radiusSelector id="radius" value="#{checkBean.r}"
+                                                       options="#{coordinateOptionsBean.RValues}"/>
 
                         </div>
 

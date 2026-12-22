@@ -279,14 +279,14 @@ a {
 }
 
 .button-primary, button.button-primary, input.button-primary[type="submit"],
-input.radius-button.selected {
+button.x-option[aria-pressed="true"] {
     border-color: var(--accent);
     background: var(--accent);
     color: white;
 }
 
 .button-primary:hover, button.button-primary:hover:enabled,
-input.button-primary[type="submit"]:hover:enabled, input.radius-button.selected:hover:enabled {
+input.button-primary[type="submit"]:hover:enabled, button.x-option[aria-pressed="true"]:hover {
     border-color: var(--accent-hover);
     background: var(--accent-hover);
 }
@@ -308,7 +308,7 @@ input[type="text"], input[type="password"], input[type="datetime-local"], select
     font: inherit;
 }
 
-input[type="text"].invalid-input, .y-selector.invalid-input {
+input[type="text"].invalid-input {
     border-color: var(--miss);
     background: #fff2f3;
 }
@@ -380,26 +380,24 @@ label, .field-label {
     margin-top: 0.35rem;
 }
 
-.radius-options, .y-options {
+.x-options, .radius-options tr, .lab4-radius-options {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
 }
 
-.radius-button {
+.x-option {
     min-width: 2.65rem;
 }
 
-.y-selector {
-    border-radius: 0.6rem;
-    border: 1px solid transparent;
+.radius-selector {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
 }
 
-.y-selector.invalid-input {
-    padding: 0.3rem;
-}
-
-.y-option {
+.radius-options td, .lab4-radius-options > div {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -410,12 +408,13 @@ label, .field-label {
     cursor: pointer;
 }
 
-.y-option:hover, .y-option:has(:checked) {
+.radius-options td:hover, .radius-options td:has(:checked),
+.lab4-radius-options > div:hover, .lab4-radius-options > div:has(:checked) {
     background: var(--accent-soft);
     border-color: var(--accent);
 }
 
-.y-checkbox {
+.radius-options input[type="radio"], .lab4-radius-options input[type="radio"] {
     width: 0.95rem;
     height: 0.95rem;
     margin: 0;

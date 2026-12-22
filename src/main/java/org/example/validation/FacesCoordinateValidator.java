@@ -31,8 +31,8 @@ public class FacesCoordinateValidator implements Validator<Double> {
 
         if (!valid) {
             String message = switch (type) {
-                case "X" -> "X должен быть от -3 до 3";
-                case "Y" -> "Недопустимое значение Y";
+                case "X" -> "Выберите допустимое значение X";
+                case "Y" -> "Y должен быть строго между -5 и 3";
                 case "R" -> "Недопустимое значение R";
                 default -> "Недопустимая координата";
             };

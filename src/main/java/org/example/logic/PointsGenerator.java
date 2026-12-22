@@ -7,12 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PointsGenerator {
-    public static List<Point> generate(){
-        List<Point> points = new ArrayList<>();
-        int count = 21;
-        for (int i=0; i<count; i++){
-            double x = CoordinateRules.MIN_X + (CoordinateRules.MAX_X - CoordinateRules.MIN_X)*i/(count-1);
-            for (double y: CoordinateRules.Y_VALUES){
+    private static final int Y_SAMPLE_COUNT = 21;
+
+    public static List<Point> generate() {
+        List<Point> points = new ArrayList<>(CoordinateRules.X_VALUES.size() * Y_SAMPLE_COUNT);
+        double step = (CoordinateRules.MAX_Y - CoordinateRules.MIN_Y) / (Y_SAMPLE_COUNT + 1);
+        for (double x : CoordinateRules.X_VALUES) {
+            for (int i = 1; i <= Y_SAMPLE_COUNT; i++) {
+                double y = CoordinateRules.MIN_Y + i * step;
                 points.add(new Point(x, y));
             }
         }

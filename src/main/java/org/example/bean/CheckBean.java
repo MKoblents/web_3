@@ -14,7 +14,6 @@ import org.example.service.AreaCheckService;
 import org.example.service.AreaVersionService;
 import org.example.service.HistoryService;
 import org.example.service.SessionService;
-import org.example.validation.CoordinateRules;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -58,11 +57,6 @@ public class CheckBean implements Serializable {
     @Inject
     private SessionService sessionService;
 
-    public void selectRadius(Double radius) {
-        if (!isHistoryMode() && CoordinateRules.isValidR(radius)) {
-            r = radius;
-        }
-    }
     public void viewHistoricalResult(Long resultId) {
         FacesContext context = FacesContext.getCurrentInstance();
 

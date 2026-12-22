@@ -2,9 +2,9 @@ function getCoordinateRules() {
     const config = document.getElementById("coordinateRules");
 
     return {
-        minX: Number(config.dataset.minX),
-        maxX: Number(config.dataset.maxX),
-        yValues: config.dataset.yValues.split(",").map(Number),
+        xValues: config.dataset.xValues.split(",").map(Number),
+        minY: Number(config.dataset.minY),
+        maxY: Number(config.dataset.maxY),
         rValues: config.dataset.rValues.split(",").map(Number)
     };
 }
@@ -28,12 +28,12 @@ function validateCoordinate(raw, type, rules) {
         return `${type} должен быть конечным числом`;
     }
 
-    if (type === "X" && (value < rules.minX || value > rules.maxX)) {
-        return `X должен быть от ${rules.minX} до ${rules.maxX}`;
+    if (type === "X" && !rules.xValues.includes(value)) {
+        return "Выберите допустимое значение X";
     }
 
-    if (type === "Y" && !rules.yValues.includes(value)) {
-        return "Недопустимое значение Y";
+    if (type === "Y" && (value <= rules.minY || value >= rules.maxY)) {
+        return `Y должен быть строго между ${rules.minY} и ${rules.maxY}`;
     }
 
     if (type === "R" && !rules.rValues.includes(value)) {
@@ -45,27 +45,22 @@ function validateCoordinate(raw, type, rules) {
 
 function validateCheckForm() {
     const rules = getCoordinateRules();
-
     const xField = document.getElementById("checkForm:x");
-    const xError = document.getElementById("xClientError");
-
-    const ySelector = document.querySelector("#checkForm .y-selector");
-    const yField = ySelector.querySelector('input[type="hidden"]');
-    const yError = ySelector.querySelector(".y-client-error");
+    const yField = document.getElementById("checkForm:y");
+    const radius = document.querySelector("#checkForm .radius-options input:checked");
 
     const xMessage = validateCoordinate(xField.value, "X", rules);
     const yMessage = validateCoordinate(yField.value, "Y", rules);
+    const rMessage = validateCoordinate(radius?.value ?? "", "R", rules);
 
-    xError.textContent = xMessage;
-    yError.textContent = yMessage;
+    document.getElementById("xClientError").textContent = xMessage;
+    document.getElementById("yClientError").textContent = yMessage;
+    document.getElementById("rClientError").textContent = rMessage;
+    document.getElementById("xOptions").setAttribute("aria-invalid", String(xMessage !== ""));
+    yField.classList.toggle("invalid-input", yMessage !== "");
+    yField.setAttribute("aria-invalid", String(yMessage !== ""));
 
-    xField.classList.toggle("invalid-input", xMessage !== "");
-    ySelector.classList.toggle("invalid-input", yMessage !== "");
-
-    xField.setAttribute("aria-invalid", String(xMessage !== ""));
-    ySelector.setAttribute("aria-invalid", String(yMessage !== ""));
-
-    const valid = xMessage === "" && yMessage === "";
+    const valid = xMessage === "" && yMessage === "" && rMessage === "";
 
     if (!valid) {
         const result = document.getElementById("checkForm:result");
@@ -77,3 +72,24 @@ function validateCheckForm() {
 
     return valid;
 }
+
+function synchronizeXSelection() {
+    const xField = document.getElementById("checkForm:x");
+    for (const button of document.querySelectorAll("#xOptions .x-option")) {
+        const selected = xField.value !== "" && Number(xField.value) === Number(button.value);
+        button.setAttribute("aria-pressed", String(selected));
+    }
+}
+
+function setSelectedX(value) {
+    const xField = document.getElementById("checkForm:x");
+    if (!xField) {
+        return;
+    }
+    xField.value = value;
+    document.getElementById("xClientError").textContent = "";
+    document.getElementById("xOptions").removeAttribute("aria-invalid");
+    synchronizeXSelection();
+}
+
+document.addEventListener("DOMContentLoaded", synchronizeXSelection);

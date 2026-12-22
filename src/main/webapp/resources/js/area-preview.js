@@ -69,37 +69,9 @@ function drawPreviewGrid() {
 }
 
 function drawPreviewShape(group, r) {
-    group.replaceChildren();
-
-    const center = PREVIEW_CENTER;
-    const width = r * PREVIEW_SCALE;
-    const radius = width / 2;
-
-    const rectangle = createPreviewElement("rect", {
-        x: center,
-        y: center - radius,
-        width: width,
-        height: radius
-    });
-
-    const triangle = createPreviewElement("polygon", {
-        points: [
-            `${center},${center}`,
-            `${center - radius},${center}`,
-            `${center},${center + radius}`
-        ].join(" ")
-    });
-
-    const circle = createPreviewElement("path", {
-        d: [
-            `M ${center} ${center}`,
-            `L ${center + radius} ${center}`,
-            `A ${radius} ${radius} 0 0 1 ${center} ${center + radius}`,
-            "Z"
-        ].join(" ")
-    });
-
-    group.append(rectangle, triangle, circle);
+    group.querySelector("path").setAttribute(
+        "transform", `translate(${PREVIEW_CENTER} ${PREVIEW_CENTER}) scale(${r * PREVIEW_SCALE})`
+    );
 }
 
 function readPreviewNumber(id) {
@@ -127,13 +99,14 @@ function updateAreaPreview() {
     const r = readPreviewNumber("previewRadius");
 
     if (!Number.isFinite(r) || r <= 0) {
-        original.replaceChildren();
-        transformed.replaceChildren();
+        original.setAttribute("visibility", "hidden");
+        transformed.setAttribute("visibility", "hidden");
         error.textContent = "Некорректное значение R";
         return;
     }
 
     drawPreviewShape(original, r);
+    original.removeAttribute("visibility");
 
     if (![dx, dy, angle].every(Number.isFinite)) {
         transformed.setAttribute("visibility", "hidden");

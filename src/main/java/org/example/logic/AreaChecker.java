@@ -31,18 +31,18 @@ public class AreaChecker {
 
     private boolean inRectangle(double x, double y, double r) {
         return x >= -EPS && x <= r + EPS
-                && y >= -EPS && y <= r / 2 + EPS;
+                && y >= -r - EPS && y <= EPS;
     }
 
     private boolean inTriangle(double x, double y, double r) {
-        return x >= -r / 2 - EPS && x <= EPS
-                && y <= EPS && y >= -x - r / 2 - EPS;
+        return x >= -r - EPS && x <= EPS
+                && y <= EPS && y >= -x - r - EPS;
     }
 
     private boolean inCircle(double x, double y, double r) {
         double radius = r / 2 + EPS;
 
-        return x >= -EPS && y <= EPS
+        return x >= -EPS && y >= -EPS
                 && x * x + y * y <= radius * radius;
     }
 }

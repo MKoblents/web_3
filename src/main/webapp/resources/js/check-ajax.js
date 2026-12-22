@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ajax?.addOnEvent(({status}) => {
         if (status === "success") {
             formatLocalTimes();
+            synchronizeXSelection();
         }
     });
 });
@@ -43,7 +44,6 @@ function handleCheckAjax(data) {
             break;
 
         case "success":
-            initializeYSelectors();
             drawArea();
             drawHistoryPoints();
             drawCheckedPoint();
@@ -63,6 +63,7 @@ function handleRadiusAjax(data) {
             break;
 
         case "success":
+            document.getElementById("rClientError").textContent = "";
             drawArea();
             drawHistoryPoints();
             drawCheckedPoint();
@@ -81,7 +82,6 @@ function handleHistoryViewAjax(data) {
 
     if (data.status === "success") {
         try {
-            initializeYSelectors();
             drawArea();
             drawHistoryPoints();
             drawCheckedPoint();
