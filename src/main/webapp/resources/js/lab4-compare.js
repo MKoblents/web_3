@@ -1,6 +1,5 @@
 {
     const form = document.getElementById("comparisonForm");
-    const radiusInput = form?.querySelector("#r");
     const previews = [...(form?.querySelectorAll("[data-version-preview]") ?? [])].map((panel) => ({
         select: panel.querySelector("select"),
         svg: panel.querySelector("svg"),
@@ -49,7 +48,7 @@
     }
 
     function renderPreviews() {
-        const radius = Number(radiusInput.value);
+        const radius = Number(form.querySelector('input[name="r"]:checked')?.value ?? 0);
         const transforms = previews.map(({select}) => {
             const option = select.selectedOptions[0];
             if (!option?.value) {
@@ -58,7 +57,7 @@
             const {dx, dy, angle} = option.dataset;
             return {dx: Number(dx), dy: Number(dy), angle: Number(angle)};
         });
-        const figureExtent = Math.hypot(radius, radius / 2);
+        const figureExtent = Math.hypot(radius, radius);
         const extent = Math.max(5, ...transforms.filter(Boolean).map(({dx, dy}) =>
             Math.max(Math.abs(dx), Math.abs(dy)) + figureExtent
         ));
@@ -80,7 +79,7 @@
         }
     }
 
-    if (radiusInput && previews.length) {
+    if (form && previews.length) {
         form.addEventListener("change", renderPreviews);
         renderPreviews();
     }

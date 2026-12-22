@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.example.dto.AreaVersionDto;
 import org.example.dto.AuthenticatedUser;
+import org.example.logic.AreaOutline;
 import org.example.models.ComparisonForm;
 import org.example.service.ComparisonReportCreator;
 import org.example.service.CsrfService;
@@ -93,6 +94,7 @@ public class CompareController {
         model.addAttribute("csrfToken", csrfService.getToken(request.getSession(false)));
         model.addAttribute("publishedVersions", publishedVersions);
         model.addAttribute("allowedRValues", CoordinateRules.R_VALUES);
+        model.addAttribute("areaOutline", AreaOutline.UNIT_SVG_PATH);
     }
 
     private void validatePublishedVersion(

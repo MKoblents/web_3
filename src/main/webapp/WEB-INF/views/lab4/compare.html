@@ -112,7 +112,7 @@
             </thead>
             <tbody>
             <tr th:each="check, pointStatus : ${result.changedPoints()}"
-                th:with="x=${#numbers.formatDecimal(check.point().x(), 1, 1)},y=${#numbers.formatDecimal(check.point().y(), 1, 0)}"
+                 th:with="x=${#numbers.formatDecimal(check.point().x(), 1, 1)},y=${#numbers.formatDecimal(check.point().y(), 1, 3)}"
                 th:attr="data-point-id=|comparison-point-${pointStatus.index}|">
                 <td>
                     <button class="comparison-point-button" type="button" aria-pressed="false"
@@ -145,7 +145,7 @@
                      role="img" th:attr="aria-label=|Предпросмотр области ${side}|">
                     <g class="comparison-plot-grid" data-preview-grid></g>
                     <path th:class="${side == 'A' ? 'comparison-contour-a' : 'comparison-contour-b'}"
-                          d="M 0 0 L 0 -0.5 1 -0.5 1 0 0.5 0 A 0.5 0.5 0 0 1 0 0.5 L -0.5 0 Z"
+                          th:attr="d=${areaOutline}"
                           vector-effect="non-scaling-stroke" data-preview-shape visibility="hidden"/>
                     <g class="graph-axes">
                         <path d="M -192 0 H 192 M 0 192 V -192 M 185 -5 L 192 0 L 185 5 M -5 -185 L 0 -192 L 5 -185"/>
@@ -170,14 +170,16 @@
     </div>
 
     <div class="lab4-comparison-actions">
-        <div>
-            <label for="r">Радиус R для обеих областей</label>
-            <select th:field="*{r}">
-                <option value="">Выберите R</option>
-                <option th:each="value : ${allowedRValues}" th:value="${value}" th:text="${value}"></option>
-            </select>
+        <fieldset class="radius-selector">
+            <legend>Радиус R для обеих областей</legend>
+            <div class="lab4-radius-options">
+                <div th:each="value : ${allowedRValues}">
+                    <input type="radio" th:field="*{r}" th:value="${value}">
+                    <label th:for="${#ids.prev('r')}" th:text="${value}"></label>
+                </div>
+            </div>
             <p class="field-error" th:errors="*{r}"></p>
-        </div>
+        </fieldset>
         <button type="submit" class="button-primary" th:disabled="${publishedVersions.size() < 2}">Сравнить</button>
     </div>
     <p class="muted" th:if="${publishedVersions.size() < 2}">Для сравнения нужны две опубликованные версии.</p>
